@@ -1,0 +1,21 @@
+# Personal novel archives (never commit manuscripts!)
+*.bastescript
+
+# Build & Release artifacts
+dist/
+build/
+*.tar.gz
+*.zip
+Manuale_IT.pdf
+Manual_EN.pdf
+
+# Orchestrator / IDE / OS
+.orchestrator/
+.agents/
+dashboard.html
+orchestrator.py
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

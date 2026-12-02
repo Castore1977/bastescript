@@ -1,0 +1,3561 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BasteScript — Studio di Scrittura Creativa & Romanzi</title>
+<style>
+:root {
+  --bg-app: #0c0c0f;
+  --bg-sidebar: #111114;
+  --bg-panel: #16161a;
+  --bg-card: #1c1c21;
+  --bg-hover: rgba(255,255,255,0.045);
+  --bg-editor: #0c0c0f;
+  --bg-paper: #131317;
+  --bg-input: #1a1a1f;
+  --text-main: #ececf1;
+  --text-muted: #8b8b98;
+  --text-faint: #5c5c68;
+  --text-paper: #e6e6ea;
+  --accent: #7c6cff;
+  --accent-hover: #6a59f5;
+  --accent-soft: rgba(124, 108, 255, 0.13);
+  --border: rgba(255,255,255,0.07);
+  --border-strong: rgba(255,255,255,0.13);
+  --success: #22c55e;
+  --warning: #f5a524;
+  --danger: #f05252;
+  --info: #3b82f6;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -12px rgba(0,0,0,0.55);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,0.25);
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-serif: 'Iowan Old Style', 'Charter', 'Georgia', 'Garamond', 'Times New Roman', serif;
+}
+
+[data-theme="light"] {
+  --bg-app: #f7f7f5;
+  --bg-sidebar: #fbfbfa;
+  --bg-panel: #ffffff;
+  --bg-card: #f4f4f2;
+  --bg-hover: rgba(0,0,0,0.04);
+  --bg-editor: #f2f2ef;
+  --bg-paper: #ffffff;
+  --bg-input: #f4f4f2;
+  --text-main: #1b1b1f;
+  --text-muted: #6b6b76;
+  --text-faint: #a1a1aa;
+  --text-paper: #26262b;
+  --accent-soft: rgba(124, 108, 255, 0.10);
+  --border: rgba(0,0,0,0.07);
+  --border-strong: rgba(0,0,0,0.14);
+  --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -14px rgba(0,0,0,0.14);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: var(--font-ui);
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-size: 13.5px;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--text-faint); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+/* Buttons (ghost by default, minimal) */
+button {
+  font-family: inherit; font-size: 12.5px; font-weight: 500;
+  border: 1px solid transparent; background: transparent; color: var(--text-muted);
+  padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+button:hover { background: var(--bg-hover); color: var(--text-main); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.btn-primary { background: var(--accent); color: #fff; }
+button.btn-primary:hover { background: var(--accent-hover); color: #fff; }
+button.btn-danger { color: var(--danger); }
+button.btn-danger:hover { background: rgba(240,82,82,0.12); color: var(--danger); }
+button.btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+button.btn-icon { padding: 6px; justify-content: center; min-width: 30px; }
+button.active { background: var(--accent-soft); color: var(--accent); }
+.modal-footer button:not(.btn-primary):not(.btn-danger),
+.welcome-box button:not(.btn-primary) { border-color: var(--border-strong); color: var(--text-main); }
+
+input, select, textarea {
+  font-family: inherit; font-size: 13px; color: var(--text-main);
+  background: var(--bg-input); border: 1px solid var(--border);
+  padding: 8px 10px; border-radius: 8px; width: 100%;
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea { resize: vertical; line-height: 1.55; }
+select { cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--accent); }
+label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-bottom: 5px; }
+code { font-size: 12px; background: var(--bg-hover); padding: 1px 5px; border-radius: 4px; }
+
+/* Welcome & Lock Overlay */
+#welcome-screen {
+  position: fixed; inset: 0; z-index: 2000;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(124,108,255,0.18), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(236,72,153,0.08), transparent 60%),
+    #0c0c0f;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.welcome-card {
+  background: rgba(22, 22, 26, 0.75); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+  max-width: 760px; width: 100%; padding: 40px; box-shadow: 0 30px 80px -20px rgba(0,0,0,0.7);
+  color: #ececf1;
+}
+.welcome-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.welcome-logo {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: linear-gradient(135deg, #7c6cff, #c084fc);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 700; color: #fff; font-family: var(--font-serif);
+  box-shadow: 0 10px 30px -6px rgba(124,108,255,0.6);
+}
+.welcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+.welcome-box {
+  background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.welcome-box:hover { border-color: rgba(124,108,255,0.45); background: rgba(124,108,255,0.05); }
+.welcome-box h3 { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+.welcome-box p { font-size: 13px; color: #8b8b98; line-height: 1.6; flex: 1; }
+@media (max-width: 720px) { .welcome-grid { grid-template-columns: 1fr; } }
+
+/* App Layout */
+#app-container { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.topbar {
+  height: 52px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; gap: 12px; flex-shrink: 0;
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.topbar-center {
+  display: flex; align-items: center; gap: 2px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  padding: 3px; border-radius: 10px;
+}
+.topbar-center button { padding: 5px 11px; border-radius: 7px; font-size: 12.5px; }
+.topbar-center button.active { background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-soft); border-color: var(--border); }
+.topbar #book-selector {
+  width: auto; max-width: 230px; border-color: transparent; background: transparent;
+  font-weight: 600; padding: 6px 8px;
+}
+.topbar #book-selector:hover { background: var(--bg-hover); }
+.topbar-sep { width: 1px; height: 18px; background: var(--border-strong); margin: 0 6px; }
+.brand-badge {
+  display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px;
+  color: var(--text-main); margin-right: 6px; letter-spacing: -0.2px;
+}
+.brand-badge span.logo-dot {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: linear-gradient(135deg, #7c6cff, #c084fc);
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-family: var(--font-serif); font-weight: 700;
+}
+.save-pill {
+  font-size: 11.5px; padding: 4px 8px; border-radius: 999px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted);
+  max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.save-pill::first-letter { color: var(--success); }
+.save-pill.unsaved::first-letter { color: var(--warning); }
+
+/* Main Workspace */
+.workspace { display: flex; flex: 1; overflow: hidden; position: relative; }
+.sidebar-left {
+  width: 272px; min-width: 220px; max-width: 420px;
+  background: var(--bg-sidebar); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.sidebar-header { padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+.sidebar-header input { background: var(--bg-hover); border-color: transparent; }
+.sidebar-header input:focus { background: var(--bg-input); }
+.sidebar-label {
+  font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint);
+}
+.tree-container { flex: 1; overflow-y: auto; padding: 4px 8px 12px; }
+.tree-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 7px; cursor: pointer; color: var(--text-muted);
+  user-select: none; margin-bottom: 1px; border: 1px solid transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.tree-item:hover { background: var(--bg-hover); color: var(--text-main); }
+.tree-item.active { background: var(--accent-soft); color: var(--text-main); }
+.tree-item.drag-over { border-top: 2px solid var(--accent); }
+.tree-indent-1 { margin-left: 0; font-weight: 600; color: var(--text-main); margin-top: 6px; }
+.tree-indent-2 { margin-left: 14px; }
+.tree-indent-3 { margin-left: 28px; font-size: 12.5px; }
+.tree-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.status-bozza { background: #71717a; }
+.status-rev1 { background: #f5a524; }
+.status-rev2 { background: #3b82f6; }
+.status-completo { background: #22c55e; }
+.sidebar-footer {
+  padding: 8px 10px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 4px;
+}
+
+/* Center View Container */
+.main-stage { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-editor); min-width: 0; }
+.stage-split { display: flex; flex: 1; overflow: hidden; }
+.editor-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.secondary-pane {
+  width: 42%; border-left: 1px solid var(--border); background: var(--bg-sidebar);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* Editor Header & Formatting Bar */
+.node-meta-bar {
+  background: var(--bg-editor); padding: 14px 24px 6px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.node-meta-bar .chip { background: transparent; border-color: var(--border-strong); color: var(--text-muted); font-weight: 500 !important; }
+.node-meta-bar select { width: auto !important; border-color: transparent; background: var(--bg-hover); font-size: 12.5px; padding: 6px 8px; }
+.node-title-input {
+  font-size: 20px; font-weight: 650; letter-spacing: -0.02em; border: 1px solid transparent;
+  background: transparent; padding: 4px 6px; width: auto; flex: 1; min-width: 200px;
+}
+.node-title-input:hover { background: var(--bg-hover); border-color: transparent; }
+.node-title-input:focus { background: transparent; border-color: transparent; box-shadow: none; }
+.format-toolbar {
+  background: var(--bg-editor); border-bottom: 1px solid var(--border);
+  padding: 4px 20px 8px; display: flex; align-items: center; gap: 2px; flex-wrap: wrap;
+}
+.format-toolbar button { padding: 5px 8px; }
+.toolbar-divider { width: 1px; height: 16px; background: var(--border-strong); margin: 0 6px; }
+
+/* Writing Paper Surface — si adatta all'altezza del testo */
+.editor-scroll {
+  flex: 1; overflow-y: auto; padding: 32px 24px 120px;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.writing-surface {
+  width: 100%; max-width: 760px;
+  height: auto; min-height: calc(100% - 8px);
+  flex: 0 0 auto;
+  background: var(--bg-paper); color: var(--text-paper);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: 56px 64px 80px; box-shadow: var(--shadow);
+  font-family: var(--font-serif); font-size: 18.5px; line-height: 1.8;
+  outline: none; overflow-wrap: break-word; word-break: break-word;
+  caret-color: var(--accent);
+}
+.writing-surface:focus { border-color: var(--border-strong); }
+.writing-surface p { margin-bottom: 0.9em; }
+.writing-surface ::selection { background: rgba(124,108,255,0.3); }
+.writing-surface blockquote.baste-quote {
+  font-style: italic;
+  margin: 1.1em 0 1.1em 2.2em;
+  padding-left: 1em;
+  border-left: 2px solid var(--accent);
+  color: inherit;
+}
+.writing-surface blockquote.baste-quote::before { content: "«"; }
+.writing-surface blockquote.baste-quote::after { content: "»"; }
+@media (max-width: 900px) { .writing-surface { padding: 36px 28px 60px; } }
+
+/* Entity Highlight inside Editor */
+.entity-mention {
+  background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+  border-bottom: 1px dotted var(--accent); cursor: help; padding: 0 1px;
+}
+.entity-mention:hover { background: var(--accent-soft); }
+
+/* Right Inspector */
+.sidebar-right {
+  width: 320px; min-width: 270px; background: var(--bg-sidebar);
+  border-left: 1px solid var(--border); display: flex; flex-direction: column;
+  overflow-y: auto; flex-shrink: 0;
+}
+.inspector-section { padding: 16px 16px 14px; border-bottom: 1px solid var(--border); }
+.inspector-section:last-child { border-bottom: none; }
+.inspector-section h4 {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-faint); margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.inspector-section h4 button { text-transform: none; letter-spacing: 0; }
+.inspector-section select { font-size: 12.5px; padding: 6px 8px; background: transparent; border-style: dashed; color: var(--text-muted); }
+.chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  font-size: 12px; padding: 3px 9px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+}
+.chip.inherited { background: transparent; border-style: dashed; border-color: var(--border-strong); color: var(--text-muted); }
+.chip .remove-chip { cursor: pointer; opacity: 0.5; font-weight: 600; margin-left: 2px; }
+.chip .remove-chip:hover { opacity: 1; color: var(--danger); }
+
+/* Notes Area */
+.notes-editor {
+  min-height: 120px; max-height: 260px; overflow-y: auto;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.6;
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.notes-editor:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.notes-editor:empty::before { content: "Idee, scaletta, cose da ricordare…"; color: var(--text-faint); }
+.notes-editor ul { padding-left: 18px; }
+.notes-editor li { margin-bottom: 4px; }
+
+/* ============ MODALITÀ CONCENTRAZIONE (schermo nero, testo bianco, riga all'altezza degli occhi) ============ */
+body.focus-mode { background: #000 !important; color: #fff !important; }
+body.focus-mode .topbar,
+body.focus-mode .sidebar-left,
+body.focus-mode .sidebar-right,
+body.focus-mode .node-meta-bar,
+body.focus-mode .secondary-pane,
+body.focus-mode .status-footer { display: none !important; }
+body.focus-mode .format-toolbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2900;
+  background: rgba(0,0,0,0.85) !important; border-bottom: 1px solid #1a1a1a !important;
+  justify-content: center; padding: 10px; opacity: 0; transition: opacity 0.3s ease;
+}
+body.focus-mode .format-toolbar:hover { opacity: 1; }
+body.focus-mode .format-toolbar button { color: #9a9a9a; }
+body.focus-mode .format-toolbar button:hover { color: #fff; background: #1a1a1a; }
+body.focus-mode .main-stage,
+body.focus-mode .editor-scroll { background: #000 !important; }
+body.focus-mode .editor-scroll {
+  padding: 0 24px; scroll-behavior: auto;
+}
+body.focus-mode .writing-surface {
+  background: #000 !important; color: #f2f2f2 !important;
+  border: none !important; box-shadow: none !important; border-radius: 0;
+  max-width: 760px; font-size: 21px; line-height: 1.9;
+  /* Spazio sopra e sotto: il testo può sempre essere centrato all'altezza degli occhi */
+  padding: 42vh 0 58vh !important;
+  min-height: 100%;
+  caret-color: #fff;
+}
+body.focus-mode .writing-surface blockquote.baste-quote { border-left-color: #444; }
+#focus-exit-btn {
+  display: none; position: fixed; top: 14px; right: 18px; z-index: 3000;
+  background: transparent; color: #666; border: 1px solid #222;
+  padding: 7px 12px; border-radius: 8px; font-size: 12px;
+  transition: color 0.2s, border-color 0.2s;
+}
+#focus-exit-btn:hover { color: #fff; border-color: #555; background: #0d0d0d; }
+body.focus-mode #focus-exit-btn { display: inline-flex; }
+
+/* Cards Grid (Personaggi, Luoghi, Sottotrame, Bacheca) */
+.view-panel { flex: 1; overflow-y: auto; padding: 32px 36px; display: none; }
+.view-panel.active { display: block; }
+.view-panel h2 { font-size: 22px !important; font-weight: 650; letter-spacing: -0.02em; margin-bottom: 4px; }
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px; margin-top: 24px;
+}
+.entity-card {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: var(--shadow-soft); transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.entity-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+.entity-card h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Timeline View */
+.timeline-wrapper { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.timeline-controls {
+  padding: 12px 20px; background: var(--bg-editor); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.timeline-controls h3 { font-size: 15px !important; font-weight: 600; }
+.timeline-body { display: flex; flex: 1; overflow: hidden; }
+.unscheduled-sidebar {
+  width: 240px; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+  padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+}
+.timeline-canvas-scroll { flex: 1; overflow: auto; position: relative; background: var(--bg-editor); }
+.timeline-svg-container { position: relative; min-width: 1400px; min-height: 600px; }
+.timeline-node-bar {
+  position: absolute; height: 34px; border-radius: 9px;
+  background: var(--bg-panel); border: 1.5px solid var(--accent);
+  color: var(--text-main); font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; cursor: grab; user-select: none;
+  box-shadow: var(--shadow); z-index: 5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: box-shadow 0.15s;
+}
+.timeline-node-bar:hover { box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+.timeline-node-bar:active { cursor: grabbing; }
+.timeline-node-bar .resize-handle { width: 8px; height: 100%; position: absolute; top: 0; cursor: ew-resize; }
+.timeline-node-bar .resize-left { left: 0; }
+.timeline-node-bar .resize-right { right: 0; }
+
+/* Status Footer */
+.status-footer {
+  height: 28px; background: var(--bg-sidebar); border-top: 1px solid var(--border);
+  padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: var(--text-faint); flex-shrink: 0; gap: 12px;
+}
+.status-footer > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Modals & Popovers */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(6px); z-index: 2500;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn 0.15s ease; }
+.modal-box {
+  background: var(--bg-panel); border: 1px solid var(--border-strong);
+  border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh;
+  display: flex; flex-direction: column; box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6); overflow: hidden;
+  animation: popIn 0.18s ease;
+}
+.modal-header {
+  padding: 18px 20px 6px;
+  display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 15px;
+}
+.modal-body { padding: 14px 20px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.modal-footer {
+  padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-sidebar);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+#entity-popover {
+  position: fixed; z-index: 3500; max-width: 320px;
+  background: var(--bg-panel); border: 1px solid var(--border-strong);
+  border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow);
+  display: none; font-size: 12.5px; pointer-events: none; line-height: 1.5;
+}
+
+/* Book Print / PDF Layout */
+#print-book-container { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  #print-book-container, #print-book-container * { visibility: visible; }
+  #print-book-container {
+    display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+    color: #000 !important; background: #fff !important;
+    font-family: 'Georgia', 'Garamond', 'Times New Roman', serif;
+    font-size: 12pt; line-height: 1.65;
+  }
+  .print-title-page { page-break-after: always; text-align: center; padding-top: 35vh; }
+  .print-title-page h1 { font-size: 28pt; margin-bottom: 12pt; }
+  .print-title-page h2 { font-size: 16pt; font-weight: normal; color: #333; }
+  .print-chapter { page-break-before: always; margin-top: 2cm; }
+  .print-chapter-title { font-size: 20pt; margin-bottom: 1cm; text-align: center; }
+  .print-paragraph-title { font-size: 14pt; margin: 0.8cm 0 0.4cm 0; }
+  .print-subparagraph-title { font-size: 12pt; font-style: italic; margin: 0.5cm 0 0.25cm 0; }
+  .print-status-banner {
+    border: 1px solid #444; padding: 4px 10px; margin: 6px 0 12px 0;
+    font-family: sans-serif; font-size: 9.5pt; font-weight: bold;
+    background: #f3f4f6; display: inline-block;
+  }
+  .print-body p { text-align: justify; text-indent: 1.2em; margin-bottom: 0.4em; }
+  .print-body blockquote.baste-quote { font-style: italic; margin: 0.8em 0 0.8em 2em; text-indent: 0; }
+  .print-body blockquote.baste-quote::before { content: "«"; }
+  .print-body blockquote.baste-quote::after { content: "»"; }
+}
+</style>
+</head>
+<body>
+
+<!-- SCHERMATA DI AVVIO / GESTIONE ARCHIVIO BASTESCRIPT -->
+<div id="welcome-screen">
+  <div class="welcome-card">
+    <div class="welcome-header">
+      <div class="welcome-logo">B</div>
+      <div>
+        <h1 style="font-size:24px; font-weight:800;">BasteScript</h1>
+        <p style="color:#94a3b8; font-size:13.5px;">Ambiente di scrittura creativa stand-alone, 100% offline e portabile su file locale</p>
+      </div>
+    </div>
+
+    <div id="welcome-recent-banner" style="display:none; background:rgba(99,102,241,0.15); border:1px solid #6366f1; border-radius:10px; padding:12px 16px; margin-bottom:16px; align-items:center; justify-content:space-between; gap:12px;">
+      <div>
+        <div style="font-weight:700; font-size:13px;">Sessione recente trovata nella memoria locale del browser</div>
+        <div id="welcome-recent-info" style="font-size:12px; color:#cbd5e1;"></div>
+      </div>
+      <button class="btn-primary" onclick="App.resumeCachedArchive()">Riprendi Sessione</button>
+    </div>
+
+    <div class="welcome-grid">
+      <div class="welcome-box">
+        <h3>📂 Apri Archivio BasteScript</h3>
+        <p>Carica un file archivio esistente (<code>.bastescript</code> o <code>.json</code>) dal tuo computer o da una cartella sincronizzata (Drive, Dropbox, OneDrive, chiavetta USB).</p>
+        <button class="btn-primary" style="width:100%; justify-content:center; padding:10px;" onclick="App.openArchiveFile()">
+          Scegli File Archivio dal Computer...
+        </button>
+        <input type="file" id="fallback-file-input" accept=".bastescript,.json" style="display:none" onchange="App.handleFallbackFileSelect(event)">
+      </div>
+
+      <div class="welcome-box">
+        <h3>✨ Nuovo Archivio Vuoto</h3>
+        <p>Non hai ancora un file archivio? Creane subito uno nuovo. Potrai scegliere se proteggerlo con password crittografata AES-256.</p>
+        <button class="btn-primary" style="width:100%; justify-content:center; padding:10px; background:#10b981; border-color:#10b981;" onclick="App.showCreateArchiveModal()">
+          Crea Nuovo Archivio BasteScript...
+        </button>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; font-size:12px; color:#94a3b8; text-align:center;">
+      💡 <strong>Portabilità totale:</strong> Copia <code>BasteScript.html</code> (o <code>index.html</code>) e il tuo file <code>.bastescript</code> su qualsiasi altro computer per continuare esattamente da dove avevi lasciato.
+    </div>
+  </div>
+</div>
+
+<!-- PULSANTE USCITA MODALITÀ CONCENTRAZIONE -->
+<button id="focus-exit-btn" onclick="App.toggleFocusMode(false)">✕ Esci da Concentrazione (ESC)</button>
+
+<!-- POPOVER RAPIDO PERSONAGGI / LUOGHI -->
+<div id="entity-popover"></div>
+
+<!-- CONTENITORE STAMPA LIBRO / PDF -->
+<div id="print-book-container"></div>
+
+<!-- INTERFACCIA PRINCIPALE DELL'APPLICAZIONE -->
+<div id="app-container" style="display:none;">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">
+        <span class="logo-dot">B</span>
+        <span>BasteScript</span>
+      </div>
+      <div class="topbar-sep"></div>
+      <!-- Selettore Libro -->
+      <select id="book-selector" onchange="App.selectBook(this.value)" title="Libro attivo"></select>
+      <button class="btn-sm btn-icon" title="Modifica Libro / Autore / Calendario" onclick="App.openBookModal('edit')">✎</button>
+      <button class="btn-sm btn-icon" title="Nuovo Libro nell'archivio" onclick="App.openBookModal('new')">＋</button>
+    </div>
+
+    <!-- Navigazione Viste -->
+    <nav class="topbar-center">
+      <button id="nav-editor" class="active" onclick="App.switchView('editor')">Scrittura</button>
+      <button id="nav-corkboard" onclick="App.switchView('corkboard')">Bacheca</button>
+      <button id="nav-timeline" onclick="App.switchView('timeline')">Timeline</button>
+      <button id="nav-characters" onclick="App.switchView('characters')">Personaggi</button>
+      <button id="nav-locations" onclick="App.switchView('locations')">Luoghi</button>
+      <button id="nav-subplots" onclick="App.switchView('subplots')">Sottotrame</button>
+    </nav>
+
+    <!-- Azioni File, Ricerca, Esporta -->
+    <div class="topbar-right">
+      <span id="save-status-pill" class="save-pill">● Salvato</span>
+      <button class="btn-sm btn-icon" title="Trova e Sostituisci nel Libro" onclick="App.openSearchModal()">⌕</button>
+      <button class="btn-sm" title="Salva su file locale (Ctrl+S)" onclick="App.saveToFile(false)">Salva</button>
+      <button class="btn-sm" title="Scarica una copia di backup del file .bastescript" onclick="App.saveToFile(true)">Backup</button>
+      <button class="btn-sm btn-icon" title="Sicurezza / Password Archivio" onclick="App.openPasswordSettingsModal()">🔒</button>
+      <button class="btn-sm btn-icon" title="Tema chiaro / scuro" onclick="App.toggleTheme()">◐</button>
+      <button class="btn-sm btn-icon" title="Chiudi archivio / Cambia file" onclick="App.showWelcomeScreen()">⏏</button>
+      <button class="btn-sm btn-primary" title="Esporta in PDF (stile libro) o TXT" onclick="App.openExportModal()">Esporta</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <!-- SIDEBAR SINISTRA: STRUTTURA CAPITOLI -> PARAGRAFI -> SOTTOPARAGRAFI -->
+    <aside class="sidebar-left" id="binder-sidebar">
+      <div class="sidebar-header">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span class="sidebar-label">Struttura</span>
+          <div style="display:flex; gap:2px;">
+            <button class="btn-sm" onclick="App.addNode('chapter')" title="Nuovo Capitolo">＋ Cap</button>
+            <button class="btn-sm" onclick="App.addNode('paragraph')" title="Nuovo Paragrafo nel Capitolo selezionato">＋ Par</button>
+            <button class="btn-sm" onclick="App.addNode('subparagraph')" title="Nuovo Sottoparagrafo nel Paragrafo selezionato">＋ Sotto</button>
+          </div>
+        </div>
+        <input type="text" id="tree-filter-input" placeholder="Cerca nella struttura…" oninput="App.renderBinder()">
+      </div>
+
+      <div class="tree-container" id="binder-tree"></div>
+
+      <div class="sidebar-footer">
+        <span style="font-size:11px; color:var(--text-faint);">Trascina per riordinare</span>
+        <div style="display:flex; gap:2px;">
+          <button class="btn-sm btn-icon" title="Sposta su" onclick="App.moveSelectedNode(-1)">↑</button>
+          <button class="btn-sm btn-icon" title="Sposta giù" onclick="App.moveSelectedNode(1)">↓</button>
+          <button class="btn-sm btn-icon btn-danger" title="Elimina elemento selezionato" onclick="App.deleteSelectedNode()">✕</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AREA CENTRALE MULTI-VISTA -->
+    <main class="main-stage">
+      <!-- VISTA 1: EDITOR DI SCRITTURA -->
+      <div id="view-editor" class="stage-split">
+        <div class="editor-pane" id="primary-editor-pane">
+          <!-- Barra Metadati Capitolo/Paragrafo -->
+          <div class="node-meta-bar" id="editor-meta-bar">
+            <span id="node-type-badge" class="chip">Capitolo</span>
+            <input type="text" id="node-title-input" class="node-title-input" placeholder="Titolo…" oninput="App.updateCurrentNodeTitle(this.value)">
+            <select id="node-status-select" title="Stato di avanzamento" onchange="App.updateCurrentNodeStatus(this.value)">
+              <option value="Bozza">● Bozza</option>
+              <option value="Revisione 1">● Revisione 1</option>
+              <option value="Revisione 2">● Revisione 2</option>
+              <option value="Completo">● Completo</option>
+            </select>
+          </div>
+
+          <!-- Barra Strumenti di Formattazione e Scrittura -->
+          <div class="format-toolbar">
+            <button class="btn-sm" onclick="App.formatCmd('removeFormat')" title="Testo normale (rimuovi stili)">Normale</button>
+            <button class="btn-sm btn-icon" onclick="App.formatCmd('italic')" title="Corsivo (Ctrl+I)"><i style="font-family:var(--font-serif);">I</i></button>
+            <button class="btn-sm btn-icon" onclick="App.formatCmd('underline')" title="Sottolineato (Ctrl+U)"><u>U</u></button>
+            <button class="btn-sm btn-icon" onclick="App.formatCmd('strikeThrough')" title="Barrato"><s>S</s></button>
+            <button class="btn-sm" onclick="App.toggleQuoteBlock()" title="Citazione: «testo» indentato e in corsivo">« Citazione »</button>
+
+            <div class="toolbar-divider"></div>
+
+            <button class="btn-sm" id="btn-spellcheck-toggle" onclick="App.toggleNativeSpellcheck()" title="Correttore ortografico offline del browser">✓ Ortografia ON</button>
+            <button class="btn-sm" onclick="App.runLanguageToolCheck()" title="Controllo grammaticale gratuito (richiede connessione)">Grammatica</button>
+            <button class="btn-sm" onclick="App.highlightEntitiesInEditor()" title="Evidenzia Personaggi e Luoghi nel testo">Evidenzia nomi</button>
+
+            <div class="toolbar-divider"></div>
+
+            <button class="btn-sm" onclick="App.takeSnapshot()" title="Salva un'istantanea di questa versione">Istantanea</button>
+            <button class="btn-sm" id="btn-split-screen" onclick="App.toggleSplitScreen()" title="Pannello di riferimento affiancato">◫ Affianca</button>
+            <span style="flex:1;"></span>
+            <button class="btn-sm" style="border:1px solid var(--border-strong); color:var(--text-main);" onclick="App.toggleFocusMode(true)" title="Modalità Concentrazione: schermo nero, testo bianco (ESC per uscire)">◉ Concentrazione</button>
+          </div>
+
+          <!-- Foglio di Scrittura -->
+          <div class="editor-scroll">
+            <div id="writing-surface" class="writing-surface" contenteditable="true" spellcheck="true" lang="it" oninput="App.onEditorInput()"></div>
+          </div>
+        </div>
+
+        <!-- SECONDO PANNELLO (SPLIT SCREEN OPZIONALE) -->
+        <div class="secondary-pane" id="secondary-pane" style="display:none;">
+          <div style="padding:10px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-weight:700; font-size:12.5px;">Pannello di Riferimento</span>
+            <select id="split-ref-selector" style="flex:1;" onchange="App.renderSplitReference(this.value)"></select>
+            <button class="btn-sm" onclick="App.toggleSplitScreen()">✕</button>
+          </div>
+          <div id="split-ref-content" style="padding:18px; overflow-y:auto; flex:1; line-height:1.6;"></div>
+        </div>
+      </div>
+
+      <!-- VISTA 2: BACHECA (CORKBOARD) -->
+      <div id="view-corkboard" class="view-panel"></div>
+
+      <!-- VISTA 3: TIMELINE ORIZZONTALE & SOTTOTRAME -->
+      <div id="view-timeline" class="view-panel" style="padding:0; overflow:hidden;"></div>
+
+      <!-- VISTA 4: SCHEDE PERSONAGGI -->
+      <div id="view-characters" class="view-panel"></div>
+
+      <!-- VISTA 5: SCHEDE LUOGHI -->
+      <div id="view-locations" class="view-panel"></div>
+
+      <!-- VISTA 6: GESTIONE SOTTOTRAME -->
+      <div id="view-subplots" class="view-panel"></div>
+    </main>
+
+    <!-- SIDEBAR DESTRA: ISPETTORE ELEMENTO (DATE, SOTTOTRAME, PERSONAGGI, LUOGHI, NOTE, SNAPSHOTS) -->
+    <aside class="sidebar-right" id="inspector-sidebar">
+      <!-- Date Inizio/Fine Evento -->
+      <div class="inspector-section">
+        <h4>
+          <span>📅 Arco Temporale Evento</span>
+          <span id="calendar-mode-label" style="font-size:10px; color:var(--accent);"></span>
+        </h4>
+        <div id="inspector-dates-box"></div>
+      </div>
+
+      <!-- Sottotrame (con ereditarietà Capitolo -> Paragrafo) -->
+      <div class="inspector-section">
+        <h4>
+          <span>🧵 Sottotrame</span>
+          <button class="btn-sm" onclick="App.switchView('subplots')">Gestisci</button>
+        </h4>
+        <div id="inspector-subplots-box"></div>
+      </div>
+
+      <!-- Personaggi Attribuiti (Diretti + Ereditati dal Capitolo + Età calcolata) -->
+      <div class="inspector-section">
+        <h4>
+          <span>👥 Personaggi in Scena</span>
+          <button class="btn-sm" onclick="App.openQuickEntityModal('character')">+ Nuovo</button>
+        </h4>
+        <div id="inspector-characters-box"></div>
+      </div>
+
+      <!-- Luoghi Attribuiti (Diretti + Ereditati dal Capitolo) -->
+      <div class="inspector-section">
+        <h4>
+          <span>📍 Luoghi in Scena</span>
+          <button class="btn-sm" onclick="App.openQuickEntityModal('location')">+ Nuovo</button>
+        </h4>
+        <div id="inspector-locations-box"></div>
+      </div>
+
+      <!-- Note Puntate sul Capitolo/Paragrafo -->
+      <div class="inspector-section">
+        <h4>
+          <span>📌 Note & Scaletta</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sm" onclick="App.insertNoteBullet()" title="Inserisci elenco puntato">• Elenco</button>
+          </div>
+        </h4>
+        <div id="node-notes-editor" class="notes-editor" contenteditable="true" spellcheck="true" lang="it" oninput="App.onNotesInput()"></div>
+      </div>
+
+      <!-- Snapshots (Istantanee di Versione) -->
+      <div class="inspector-section">
+        <h4>
+          <span>📸 Istantanee (Snapshots)</span>
+          <button class="btn-sm" onclick="App.takeSnapshot()">+ Scatta</button>
+        </h4>
+        <div id="inspector-snapshots-box"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FOOTER CON STATISTICHE PAROLE E STATO FILE -->
+  <footer class="status-footer">
+    <div id="footer-file-info">Archivio: Nessun file collegato</div>
+    <div id="footer-stats-info">Parole elemento: 0 | Parole capitolo: 0 | Totale libro: 0</div>
+  </footer>
+</div>
+
+<!-- MODALE UNIVERSALE -->
+<div class="modal-backdrop" id="app-modal-backdrop">
+  <div class="modal-box" id="app-modal-box">
+    <div class="modal-header">
+      <span id="app-modal-title">Titolo</span>
+      <button class="btn-sm" onclick="App.closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="app-modal-body"></div>
+    <div class="modal-footer" id="app-modal-footer"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// STEP 2: CORE DATA MODEL, CRITTOGRAFIA AES-256, FILE SYSTEM & MULTI-LIBRO
+// ============================================================================
+const App = {
+  archive: null,
+  fileHandle: null,
+  fileName: 'MioRomanzo.bastescript',
+  archivePassword: null,
+  passwordHint: '',
+  currentBookId: null,
+  currentNodeId: null,
+  currentView: 'editor',
+  unsavedChanges: false,
+  autoSaveTimer: null,
+  draggedNodeId: null,
+
+  uid(prefix = 'id') {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 8);
+  },
+
+  createDefaultBook(title = 'Il Mio Primo Romanzo', author = 'Autore', calendarMode = 'date') {
+    const defaultSubplotId = this.uid('sub');
+    const ch1Id = this.uid('node');
+    const p1Id = this.uid('node');
+    return {
+      id: this.uid('book'),
+      title,
+      author,
+      subtitle: '',
+      wordGoal: 50000,
+      calendarMode, // 'date' (GG/MM/AAAA) oppure 'day' (Giorno 1, Giorno 2...)
+      subplots: [
+        { id: defaultSubplotId, name: 'Trama Principale (Standard)', color: '#6366f1', description: 'Linea narrativa principale del romanzo', isDefault: true }
+      ],
+      characters: [],
+      locations: [],
+      nodes: [
+        {
+          id: ch1Id,
+          parentId: null,
+          type: 'chapter',
+          order: 0,
+          title: 'Capitolo 1 — L\'Inizio',
+          status: 'Bozza',
+          content: '<p>Inizia a scrivere qui il tuo capitolo...</p>',
+          notes: '<ul><li>Introdurre il protagonista</li><li>Stabilire l\'ambientazione iniziale</li></ul>',
+          startDate: calendarMode === 'day' ? '1' : '2026-01-01',
+          endDate: calendarMode === 'day' ? '2' : '2026-01-02',
+          characterIds: [],
+          locationIds: [],
+          subplotIds: [defaultSubplotId],
+          snapshots: []
+        },
+        {
+          id: p1Id,
+          parentId: ch1Id,
+          type: 'paragraph',
+          order: 0,
+          title: 'Scena 1 — Il Risveglio',
+          status: 'Bozza',
+          content: '<p>Testo del primo paragrafo...</p>',
+          notes: '<ul><li>Dettaglio importante sulla scena</li></ul>',
+          startDate: calendarMode === 'day' ? '1' : '2026-01-01',
+          endDate: calendarMode === 'day' ? '1' : '2026-01-01',
+          characterIds: [],
+          locationIds: [],
+          subplotIds: [],
+          snapshots: []
+        }
+      ]
+    };
+  },
+
+  createEmptyArchive(firstBookTitle, firstBookAuthor, calendarMode) {
+    const book = this.createDefaultBook(firstBookTitle, firstBookAuthor, calendarMode);
+    return {
+      app: 'BasteScript',
+      version: '1.0',
+      updatedAt: new Date().toISOString(),
+      books: [book]
+    };
+  },
+
+  // --- CRITTOGRAFIA AES-256-GCM CON PASSWORD (WEB CRYPTO API NATIVA OFFLINE) ---
+  async deriveKey(password, saltBytes) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+      keyMaterial,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  },
+
+  bufToBase64(buf) {
+    const bytes = new Uint8Array(buf);
+    let binary = '';
+    for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  },
+
+  base64ToBuf(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  },
+
+  async encryptArchivePayload(archiveObj, password, hint = '') {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await this.deriveKey(password, salt);
+    const encoded = new TextEncoder().encode(JSON.stringify(archiveObj));
+    const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+    return JSON.stringify({
+      app: 'BasteScript',
+      encrypted: true,
+      hint: hint || '',
+      salt: this.bufToBase64(salt),
+      iv: this.bufToBase64(iv),
+      cipher: this.bufToBase64(cipherBuf)
+    }, null, 2);
+  },
+
+  async decryptArchivePayload(wrapperObj, password) {
+    const salt = this.base64ToBuf(wrapperObj.salt);
+    const iv = this.base64ToBuf(wrapperObj.iv);
+    const cipher = this.base64ToBuf(wrapperObj.cipher);
+    const key = await this.deriveKey(password, salt);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+    const jsonStr = new TextDecoder().decode(plainBuf);
+    return JSON.parse(jsonStr);
+  },
+
+  // --- GESTIONE FILE LOCALE & SINCRONIZZAZIONE ---
+  showWelcomeScreen() {
+    document.getElementById('welcome-screen').style.display = 'flex';
+    document.getElementById('app-container').style.display = 'none';
+    this.checkCachedSession();
+  },
+
+  checkCachedSession() {
+    try {
+      const cached = localStorage.getItem('bastescript_cached_archive');
+      const meta = localStorage.getItem('bastescript_cached_meta');
+      if (cached && meta) {
+        const info = JSON.parse(meta);
+        const banner = document.getElementById('welcome-recent-banner');
+        const infoEl = document.getElementById('welcome-recent-info');
+        banner.style.display = 'flex';
+        infoEl.textContent = `File: ${info.fileName || 'BasteScript.bastescript'} — Ultima modifica: ${new Date(info.updatedAt).toLocaleString('it-IT')}`;
+      }
+    } catch (e) {}
+  },
+
+  async resumeCachedArchive() {
+    try {
+      const raw = localStorage.getItem('bastescript_cached_archive');
+      const meta = JSON.parse(localStorage.getItem('bastescript_cached_meta') || '{}');
+      if (!raw) return;
+      this.fileName = meta.fileName || 'MioRomanzo.bastescript';
+      await this.processLoadedText(raw);
+    } catch (e) {
+      alert('Impossibile ripristinare la sessione locale: ' + e.message);
+    }
+  },
+
+  showCreateArchiveModal() {
+    this.openModal(
+      '✨ Crea Nuovo Archivio BasteScript',
+      `
+      <div>
+        <label>Nome del File Archivio</label>
+        <input type="text" id="new-arch-filename" value="MioRomanzo.bastescript">
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div>
+          <label>Titolo del Primo Libro</label>
+          <input type="text" id="new-arch-booktitle" value="Il Mio Romanzo">
+        </div>
+        <div>
+          <label>Autore del Libro</label>
+          <input type="text" id="new-arch-author" placeholder="Nome e Cognome Autore" value="Autore">
+        </div>
+      </div>
+      <div>
+        <label>Sistema Temporale della Timeline per questo Libro</label>
+        <select id="new-arch-calmode">
+          <option value="date">📅 Calendario Standard (Date es. 15/04/2026)</option>
+          <option value="day">🔢 Giorni Relativi (Giorno 1, Giorno 2, Giorno 3...)</option>
+        </select>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="new-arch-usepwd" style="width:auto;" onchange="document.getElementById('new-arch-pwd-box').style.display = this.checked ? 'block' : 'none'">
+          🔒 Proteggi questo archivio con Password (Crittografia AES-256)
+        </label>
+        <div id="new-arch-pwd-box" style="display:none; margin-top:10px; background:rgba(0,0,0,0.2); padding:12px; border-radius:8px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div>
+              <label>Password</label>
+              <input type="password" id="new-arch-pwd1" placeholder="Inserisci password...">
+            </div>
+            <div>
+              <label>Conferma Password</label>
+              <input type="password" id="new-arch-pwd2" placeholder="Ripeti password...">
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Suggerimento Password (opzionale, visibile se dimentichi la password)</label>
+            <input type="text" id="new-arch-pwdhint" placeholder="Es. Il nome del mio primo cane...">
+          </div>
+        </div>
+      </div>
+      `,
+      `
+      <button onclick="App.closeModal()">Annulla</button>
+      <button class="btn-primary" onclick="App.confirmCreateNewArchive()">Crea Archivio e Inizia</button>
+      `
+    );
+  },
+
+  async confirmCreateNewArchive() {
+    let fname = document.getElementById('new-arch-filename').value.trim() || 'MioRomanzo.bastescript';
+    if (!fname.endsWith('.bastescript') && !fname.endsWith('.json')) fname += '.bastescript';
+    const bookTitle = document.getElementById('new-arch-booktitle').value.trim() || 'Il Mio Romanzo';
+    const bookAuthor = document.getElementById('new-arch-author').value.trim() || 'Autore';
+    const calMode = document.getElementById('new-arch-calmode').value;
+    const usePwd = document.getElementById('new-arch-usepwd').checked;
+
+    if (usePwd) {
+      const p1 = document.getElementById('new-arch-pwd1').value;
+      const p2 = document.getElementById('new-arch-pwd2').value;
+      if (!p1) { alert('Inserisci una password valida.'); return; }
+      if (p1 !== p2) { alert('Le due password non coincidono.'); return; }
+      this.archivePassword = p1;
+      this.passwordHint = document.getElementById('new-arch-pwdhint').value.trim();
+    } else {
+      this.archivePassword = null;
+      this.passwordHint = '';
+    }
+
+    this.fileName = fname;
+    this.fileHandle = null;
+    this.archive = this.createEmptyArchive(bookTitle, bookAuthor, calMode);
+    this.currentBookId = this.archive.books[0].id;
+    this.currentNodeId = this.archive.books[0].nodes[0].id;
+    this.closeModal();
+    this.launchWorkspace();
+    await this.saveToFile(false);
+  },
+
+  async openArchiveFile() {
+    if (window.showOpenFilePicker) {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{
+            description: 'Archivio BasteScript (.bastescript, .json)',
+            accept: { 'application/json': ['.bastescript', '.json'] }
+          }],
+          multiple: false
+        });
+        this.fileHandle = handle;
+        const file = await handle.getFile();
+        this.fileName = file.name;
+        const text = await file.text();
+        await this.processLoadedText(text);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    document.getElementById('fallback-file-input').click();
+  },
+
+  async handleFallbackFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    this.fileHandle = null;
+    this.fileName = file.name;
+    const text = await file.text();
+    event.target.value = '';
+    await this.processLoadedText(text);
+  },
+
+  async processLoadedText(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      alert('Il file selezionato non è un archivio BasteScript valido.');
+      return;
+    }
+
+    if (parsed.encrypted) {
+      this.promptDecryptModal(parsed);
+    } else {
+      this.archivePassword = null;
+      this.passwordHint = '';
+      this.loadDecryptedArchive(parsed, rawText);
+    }
+  },
+
+  promptDecryptModal(encryptedWrapper) {
+    const hintHtml = encryptedWrapper.hint
+      ? `<div style="font-size:12px; color:#fbbf24; margin-top:4px;">💡 Suggerimento: <strong>${this.escapeHtml(encryptedWrapper.hint)}</strong></div>`
+      : '';
+    this.openModal(
+      '🔒 Archivio Protetto da Password',
+      `
+      <p style="font-size:13px; color:var(--text-muted);">Il file <strong>${this.escapeHtml(this.fileName)}</strong> è crittografato con AES-256. Inserisci la password per sbloccarlo:</p>
+      ${hintHtml}
+      <div>
+        <label>Password Archivio</label>
+        <input type="password" id="unlock-pwd-input" placeholder="Password..." onkeydown="if(event.key==='Enter') App.confirmUnlockArchive()">
+      </div>
+      <div id="unlock-error-msg" style="color:var(--danger); font-size:12px; display:none;">Password errata. Riprova.</div>
+      `,
+      `
+      <button onclick="App.closeModal()">Annulla</button>
+      <button class="btn-primary" onclick="App.confirmUnlockArchive()">Sblocca Archivio</button>
+      `
+    );
+    this._pendingEncryptedWrapper = encryptedWrapper;
+    setTimeout(() => {
+      const inp = document.getElementById('unlock-pwd-input');
+      if (inp) inp.focus();
+    }, 80);
+  },
+
+  async confirmUnlockArchive() {
+    const pwd = document.getElementById('unlock-pwd-input').value;
+    try {
+      const decrypted = await this.decryptArchivePayload(this._pendingEncryptedWrapper, pwd);
+      this.archivePassword = pwd;
+      this.passwordHint = this._pendingEncryptedWrapper.hint || '';
+      this.closeModal();
+      this.loadDecryptedArchive(decrypted, JSON.stringify(this._pendingEncryptedWrapper));
+    } catch (e) {
+      document.getElementById('unlock-error-msg').style.display = 'block';
+    }
+  },
+
+  loadDecryptedArchive(archiveObj, rawForCache) {
+    if (!archiveObj || !Array.isArray(archiveObj.books) || archiveObj.books.length === 0) {
+      archiveObj = this.createEmptyArchive('Il Mio Romanzo', 'Autore', 'date');
+    }
+    // Normalizza ogni libro per garantire sottotrama standard e array coerenti
+    archiveObj.books.forEach(b => this.normalizeBook(b));
+    this.archive = archiveObj;
+    this.currentBookId = this.archive.books[0].id;
+    const firstNode = this.archive.books[0].nodes[0];
+    this.currentNodeId = firstNode ? firstNode.id : null;
+
+    if (rawForCache) {
+      try {
+        localStorage.setItem('bastescript_cached_archive', rawForCache);
+        localStorage.setItem('bastescript_cached_meta', JSON.stringify({
+          fileName: this.fileName,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+    }
+
+    this.launchWorkspace();
+  },
+
+  normalizeBook(book) {
+    if (!book.subplots || book.subplots.length === 0) {
+      book.subplots = [{
+        id: this.uid('sub'),
+        name: 'Trama Principale (Standard)',
+        color: '#6366f1',
+        description: 'Sottotrama standard predefinita',
+        isDefault: true
+      }];
+    }
+    book.characters = book.characters || [];
+    book.locations = book.locations || [];
+    book.nodes = book.nodes || [];
+    book.calendarMode = book.calendarMode || 'date';
+    book.wordGoal = book.wordGoal || 50000;
+    const defaultSubId = book.subplots[0].id;
+    book.nodes.forEach(n => {
+      n.characterIds = n.characterIds || [];
+      n.locationIds = n.locationIds || [];
+      n.subplotIds = n.subplotIds || [];
+      n.snapshots = n.snapshots || [];
+      n.status = n.status || 'Bozza';
+      n.notes = n.notes || '';
+      n.content = n.content || '';
+      if (n.type === 'chapter' && n.subplotIds.length === 0) {
+        n.subplotIds = [defaultSubId];
+      }
+    });
+  },
+
+  async serializeArchive() {
+    this.archive.updatedAt = new Date().toISOString();
+    if (this.archivePassword) {
+      return await this.encryptArchivePayload(this.archive, this.archivePassword, this.passwordHint);
+    }
+    return JSON.stringify(this.archive, null, 2);
+  },
+
+  markDirty() {
+    this.unsavedChanges = true;
+    const pill = document.getElementById('save-status-pill');
+    if (pill) {
+      pill.className = 'save-pill unsaved';
+      pill.textContent = '● Modifiche in corso...';
+    }
+    if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
+    this.autoSaveTimer = setTimeout(() => this.autoSaveCacheAndFile(), 900);
+  },
+
+  async autoSaveCacheAndFile() {
+    if (!this.archive) return;
+    try {
+      const payload = await this.serializeArchive();
+      localStorage.setItem('bastescript_cached_archive', payload);
+      localStorage.setItem('bastescript_cached_meta', JSON.stringify({
+        fileName: this.fileName,
+        updatedAt: this.archive.updatedAt
+      }));
+
+      if (this.fileHandle) {
+        const writable = await this.fileHandle.createWritable();
+        await writable.write(payload);
+        await writable.close();
+        this.setSavedBadge('● Salvato su file: ' + this.fileName);
+      } else {
+        this.setSavedBadge('● Salvato in cache locale (clicca Salva File per scaricare)');
+      }
+      this.unsavedChanges = false;
+    } catch (e) {
+      console.warn('AutoSave warning:', e);
+    }
+  },
+
+  async saveToFile(forceDownload = false) {
+    if (!this.archive) return;
+    const payload = await this.serializeArchive();
+    try {
+      localStorage.setItem('bastescript_cached_archive', payload);
+      localStorage.setItem('bastescript_cached_meta', JSON.stringify({
+        fileName: this.fileName,
+        updatedAt: this.archive.updatedAt
+      }));
+    } catch (e) {}
+
+    if (!forceDownload && window.showSaveFilePicker) {
+      try {
+        if (!this.fileHandle) {
+          this.fileHandle = await window.showSaveFilePicker({
+            suggestedName: this.fileName || 'MioRomanzo.bastescript',
+            types: [{
+              description: 'Archivio BasteScript (.bastescript)',
+              accept: { 'application/json': ['.bastescript', '.json'] }
+            }]
+          });
+        }
+        const writable = await this.fileHandle.createWritable();
+        await writable.write(payload);
+        await writable.close();
+        const file = await this.fileHandle.getFile();
+        this.fileName = file.name;
+        this.setSavedBadge('● Salvato su file: ' + this.fileName);
+        this.updateFooter();
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    // Download diretto del file .bastescript
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = this.fileName || 'MioRomanzo.bastescript';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    this.setSavedBadge('● File scaricato: ' + this.fileName);
+    this.updateFooter();
+  },
+
+  setSavedBadge(text) {
+    const pill = document.getElementById('save-status-pill');
+    if (pill) {
+      pill.className = 'save-pill';
+      pill.textContent = text;
+    }
+  },
+
+  // --- IMPOSTAZIONI PASSWORD ARCHIVIO ---
+  openPasswordSettingsModal() {
+    const hasPwd = !!this.archivePassword;
+    this.openModal(
+      '🔒 Sicurezza e Password Archivio',
+      `
+      <p style="font-size:13px; color:var(--text-muted);">
+        Stato attuale: <strong>${hasPwd ? 'Protetto con crittografia AES-256' : 'Non protetto (file in chiaro)'}</strong>
+      </p>
+      <div>
+        <label>Nuova Password (lascia vuoto per rimuovere la protezione)</label>
+        <input type="password" id="cfg-pwd-1" placeholder="Inserisci nuova password...">
+      </div>
+      <div>
+        <label>Conferma Nuova Password</label>
+        <input type="password" id="cfg-pwd-2" placeholder="Conferma nuova password...">
+      </div>
+      <div>
+        <label>Suggerimento Password</label>
+        <input type="text" id="cfg-pwd-hint" value="${this.escapeHtml(this.passwordHint || '')}">
+      </div>
+      `,
+      `
+      <button onclick="App.closeModal()">Annulla</button>
+      <button class="btn-primary" onclick="App.savePasswordSettings()">Aggiorna Sicurezza</button>
+      `
+    );
+  },
+
+  async savePasswordSettings() {
+    const p1 = document.getElementById('cfg-pwd-1').value;
+    const p2 = document.getElementById('cfg-pwd-2').value;
+    const hint = document.getElementById('cfg-pwd-hint').value.trim();
+    if (p1 !== p2) {
+      alert('Le due password non coincidono.');
+      return;
+    }
+    this.archivePassword = p1 ? p1 : null;
+    this.passwordHint = p1 ? hint : '';
+    this.closeModal();
+    await this.saveToFile(false);
+  },
+
+  // --- GESTIONE MULTI-LIBRO ---
+  getCurrentBook() {
+    if (!this.archive) return null;
+    return this.archive.books.find(b => b.id === this.currentBookId) || this.archive.books[0];
+  },
+
+  renderBookSelector() {
+    const sel = document.getElementById('book-selector');
+    if (!sel || !this.archive) return;
+    sel.innerHTML = this.archive.books.map(b =>
+      `<option value="${b.id}" ${b.id === this.currentBookId ? 'selected' : ''}>📚 ${this.escapeHtml(b.title)} (${this.escapeHtml(b.author)})</option>`
+    ).join('');
+  },
+
+  selectBook(bookId) {
+    this.currentBookId = bookId;
+    const book = this.getCurrentBook();
+    this.normalizeBook(book);
+    this.currentNodeId = book.nodes[0] ? book.nodes[0].id : null;
+    this.refreshAllViews();
+  },
+
+  openBookModal(mode = 'edit') {
+    const isEdit = mode === 'edit';
+    const book = isEdit ? this.getCurrentBook() : { title: '', author: '', subtitle: '', wordGoal: 50000, calendarMode: 'date' };
+    this.openModal(
+      isEdit ? '✎ Modifica Proprietà Libro e Autore' : '📚 Crea Nuovo Libro nell\'Archivio',
+      `
+      <div>
+        <label>Titolo del Libro</label>
+        <input type="text" id="modal-book-title" value="${this.escapeHtml(book.title || '')}" placeholder="Titolo del romanzo...">
+      </div>
+      <div>
+        <label>Autore del Libro</label>
+        <input type="text" id="modal-book-author" value="${this.escapeHtml(book.author || '')}" placeholder="Nome e Cognome dell'Autore...">
+      </div>
+      <div>
+        <label>Sottotitolo / Sinossi breve (opzionale)</label>
+        <input type="text" id="modal-book-subtitle" value="${this.escapeHtml(book.subtitle || '')}" placeholder="Sottotitolo o genere...">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label>Modalità Date / Timeline</label>
+          <select id="modal-book-calmode">
+            <option value="date" ${book.calendarMode === 'date' ? 'selected' : ''}>📅 Date di Calendario (GG/MM/AAAA)</option>
+            <option value="day" ${book.calendarMode === 'day' ? 'selected' : ''}>🔢 Giorni Relativi (Giorno 1, Giorno 2...)</option>
+          </select>
+        </div>
+        <div>
+          <label>Obiettivo Parole Libro</label>
+          <input type="number" id="modal-book-goal" value="${book.wordGoal || 50000}" min="100">
+        </div>
+      </div>
+      `,
+      `
+      ${isEdit && this.archive.books.length > 1 ? `<button class="btn-danger" style="margin-right:auto;" onclick="App.deleteCurrentBook()">Elimina Libro</button>` : ''}
+      <button onclick="App.closeModal()">Annulla</button>
+      <button class="btn-primary" onclick="App.saveBookModal('${mode}')">Salva Libro</button>
+      `
+    );
+  },
+
+  saveBookModal(mode) {
+    const title = document.getElementById('modal-book-title').value.trim() || 'Libro Senza Titolo';
+    const author = document.getElementById('modal-book-author').value.trim() || 'Autore';
+    const subtitle = document.getElementById('modal-book-subtitle').value.trim();
+    const calMode = document.getElementById('modal-book-calmode').value;
+    const goal = parseInt(document.getElementById('modal-book-goal').value, 10) || 50000;
+
+    if (mode === 'edit') {
+      const book = this.getCurrentBook();
+      book.title = title;
+      book.author = author;
+      book.subtitle = subtitle;
+      book.calendarMode = calMode;
+      book.wordGoal = goal;
+    } else {
+      const newBook = this.createDefaultBook(title, author, calMode);
+      newBook.subtitle = subtitle;
+      newBook.wordGoal = goal;
+      this.archive.books.push(newBook);
+      this.currentBookId = newBook.id;
+      this.currentNodeId = newBook.nodes[0].id;
+    }
+
+    this.closeModal();
+    this.markDirty();
+    this.refreshAllViews();
+  },
+
+  deleteCurrentBook() {
+    if (this.archive.books.length <= 1) {
+      alert('Deve esistere almeno un libro nell\'archivio.');
+      return;
+    }
+    const book = this.getCurrentBook();
+    if (!confirm(`Sei sicuro di voler eliminare il libro "${book.title}"?`)) return;
+    this.archive.books = this.archive.books.filter(b => b.id !== book.id);
+    this.currentBookId = this.archive.books[0].id;
+    this.currentNodeId = this.archive.books[0].nodes[0]?.id || null;
+    this.closeModal();
+    this.markDirty();
+    this.refreshAllViews();
+  },
+
+  // --- UTILITY MODALE & ESCAPE ---
+  escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  },
+
+  openModal(title, bodyHtml, footerHtml) {
+    document.getElementById('app-modal-title').innerHTML = title;
+    document.getElementById('app-modal-body').innerHTML = bodyHtml;
+    document.getElementById('app-modal-footer').innerHTML = footerHtml || '';
+    document.getElementById('app-modal-backdrop').classList.add('open');
+  },
+
+  closeModal() {
+    document.getElementById('app-modal-backdrop').classList.remove('open');
+  }
+};
+
+// ============================================================================
+// STEP 3: GERARCHIA CAPITOLI/PARAGRAFI/SOTTOPARAGRAFI, EREDITARIETÀ & ENTITÀ
+// ============================================================================
+Object.assign(App, {
+  getNodeById(nodeId, book = this.getCurrentBook()) {
+    if (!book || !nodeId) return null;
+    return book.nodes.find(n => n.id === nodeId) || null;
+  },
+
+  getCurrentNode() {
+    return this.getNodeById(this.currentNodeId);
+  },
+
+  // Restituisce i nodi ordinati in sequenza gerarchica (Cap -> Par -> Sottopar)
+  getOrderedNodes(book = this.getCurrentBook()) {
+    if (!book) return [];
+    const chapters = book.nodes
+      .filter(n => n.type === 'chapter')
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+    const result = [];
+    chapters.forEach((ch, cIdx) => {
+      ch.order = cIdx;
+      result.push(ch);
+      const paragraphs = book.nodes
+        .filter(n => n.type === 'paragraph' && n.parentId === ch.id)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      paragraphs.forEach((par, pIdx) => {
+        par.order = pIdx;
+        result.push(par);
+        const subpars = book.nodes
+          .filter(n => n.type === 'subparagraph' && n.parentId === par.id)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        subpars.forEach((sub, sIdx) => {
+          sub.order = sIdx;
+          result.push(sub);
+        });
+      });
+    });
+    return result;
+  },
+
+  // Restituisce gli antenati (Capitolo padre, Paragrafo padre) di un nodo
+  getAncestors(node, book = this.getCurrentBook()) {
+    const ancestors = [];
+    let curr = node;
+    while (curr && curr.parentId) {
+      const parent = this.getNodeById(curr.parentId, book);
+      if (!parent) break;
+      ancestors.unshift(parent);
+      curr = parent;
+    }
+    return ancestors;
+  },
+
+  // EREDITARIETÀ: ciò che è attribuito al Capitolo si propaga a Paragrafi e Sottoparagrafi sottostanti (non il contrario)
+  getEffectiveEntities(node, field = 'characterIds', book = this.getCurrentBook()) {
+    if (!node || !book) return { direct: [], inherited: [], all: [] };
+    const direct = Array.isArray(node[field]) ? [...node[field]] : [];
+    const inheritedSet = new Set();
+    const ancestors = this.getAncestors(node, book);
+    ancestors.forEach(anc => {
+      (anc[field] || []).forEach(id => inheritedSet.add(id));
+    });
+    // Se si tratta di subplotIds e non ci sono sottotrame né dirette né ereditate, usa la sottotrama standard
+    if (field === 'subplotIds' && direct.length === 0 && inheritedSet.size === 0 && book.subplots.length > 0) {
+      if (node.type === 'chapter') {
+        direct.push(book.subplots[0].id);
+        node.subplotIds = [book.subplots[0].id];
+      } else {
+        inheritedSet.add(book.subplots[0].id);
+      }
+    }
+    const inherited = [...inheritedSet];
+    const all = [...new Set([...inherited, ...direct])];
+    return { direct, inherited, all };
+  },
+
+  renderBinder() {
+    const treeEl = document.getElementById('binder-tree');
+    if (!treeEl) return;
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const filter = (document.getElementById('tree-filter-input')?.value || '').trim().toLowerCase();
+    const ordered = this.getOrderedNodes(book);
+
+    const statusClassMap = {
+      'Bozza': 'status-bozza',
+      'Revisione 1': 'status-rev1',
+      'Revisione 2': 'status-rev2',
+      'Completo': 'status-completo'
+    };
+
+    const typeIconMap = {
+      'chapter': '📘',
+      'paragraph': '📄',
+      'subparagraph': '↳'
+    };
+
+    const indentMap = {
+      'chapter': 'tree-indent-1',
+      'paragraph': 'tree-indent-2',
+      'subparagraph': 'tree-indent-3'
+    };
+
+    treeEl.innerHTML = ordered
+      .filter(n => !filter || n.title.toLowerCase().includes(filter) || this.stripHtml(n.content).toLowerCase().includes(filter))
+      .map(n => {
+        const isActive = n.id === this.currentNodeId;
+        const stClass = statusClassMap[n.status] || 'status-bozza';
+        return `
+          <div class="tree-item ${indentMap[n.type]} ${isActive ? 'active' : ''}"
+               draggable="true"
+               data-node-id="${n.id}"
+               onclick="App.selectNode('${n.id}')"
+               ondragstart="App.onTreeDragStart(event, '${n.id}')"
+               ondragover="App.onTreeDragOver(event)"
+               ondragleave="App.onTreeDragLeave(event)"
+               ondrop="App.onTreeDrop(event, '${n.id}')">
+            <span class="status-dot ${stClass}" title="Stato: ${this.escapeHtml(n.status)}"></span>
+            <span>${typeIconMap[n.type]}</span>
+            <span class="tree-title">${this.escapeHtml(n.title || 'Senza titolo')}</span>
+          </div>
+        `;
+      }).join('');
+  },
+
+  selectNode(nodeId) {
+    this.currentNodeId = nodeId;
+    this.renderBinder();
+    this.loadNodeIntoEditor();
+    this.renderInspector();
+    this.updateFooter();
+  },
+
+  addNode(type) {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const curr = this.getCurrentNode();
+    let parentId = null;
+
+    if (type === 'chapter') {
+      parentId = null;
+    } else if (type === 'paragraph') {
+      if (curr) {
+        if (curr.type === 'chapter') parentId = curr.id;
+        else if (curr.type === 'paragraph') parentId = curr.parentId;
+        else if (curr.type === 'subparagraph') {
+          const par = this.getNodeById(curr.parentId, book);
+          parentId = par ? par.parentId : null;
+        }
+      }
+      if (!parentId) {
+        const firstCh = book.nodes.find(n => n.type === 'chapter');
+        if (!firstCh) { alert('Crea prima almeno un Capitolo.'); return; }
+        parentId = firstCh.id;
+      }
+    } else if (type === 'subparagraph') {
+      if (curr) {
+        if (curr.type === 'paragraph') parentId = curr.id;
+        else if (curr.type === 'subparagraph') parentId = curr.parentId;
+        else if (curr.type === 'chapter') {
+          const firstPar = book.nodes.find(n => n.type === 'paragraph' && n.parentId === curr.id);
+          if (firstPar) parentId = firstPar.id;
+        }
+      }
+      if (!parentId) {
+        alert('Per aggiungere un Sottoparagrafo, seleziona prima un Paragrafo.');
+        return;
+      }
+    }
+
+    const siblings = book.nodes.filter(n => n.type === type && n.parentId === parentId);
+    const defaultTitle = type === 'chapter'
+      ? `Capitolo ${siblings.length + 1}`
+      : type === 'paragraph'
+        ? `Paragrafo ${siblings.length + 1}`
+        : `Sottoparagrafo ${siblings.length + 1}`;
+
+    const newNode = {
+      id: this.uid('node'),
+      parentId,
+      type,
+      order: siblings.length,
+      title: defaultTitle,
+      status: 'Bozza',
+      content: '<p></p>',
+      notes: '',
+      startDate: '',
+      endDate: '',
+      characterIds: [],
+      locationIds: [],
+      subplotIds: type === 'chapter' && book.subplots[0] ? [book.subplots[0].id] : [],
+      snapshots: []
+    };
+
+    book.nodes.push(newNode);
+    this.currentNodeId = newNode.id;
+    this.markDirty();
+    this.refreshAllViews();
+  },
+
+  moveSelectedNode(direction) {
+    const book = this.getCurrentBook();
+    const curr = this.getCurrentNode();
+    if (!book || !curr) return;
+    const siblings = book.nodes
+      .filter(n => n.type === curr.type && n.parentId === curr.parentId)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const idx = siblings.findIndex(n => n.id === curr.id);
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= siblings.length) return;
+    const temp = siblings[idx].order;
+    siblings[idx].order = siblings[targetIdx].order;
+    siblings[targetIdx].order = temp;
+    this.markDirty();
+    this.refreshAllViews();
+  },
+
+  onTreeDragStart(event, nodeId) {
+    this.draggedNodeId = nodeId;
+    event.dataTransfer.effectAllowed = 'move';
+  },
+
+  onTreeDragOver(event) {
+    event.preventDefault();
+    event.currentTarget.classList.add('drag-over');
+  },
+
+  onTreeDragLeave(event) {
+    event.currentTarget.classList.remove('drag-over');
+  },
+
+  onTreeDrop(event, targetNodeId) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    const book = this.getCurrentBook();
+    const dragged = this.getNodeById(this.draggedNodeId, book);
+    const target = this.getNodeById(targetNodeId, book);
+    if (!dragged || !target || dragged.id === target.id) return;
+
+    // Riordino intelligente in base al livello
+    if (dragged.type === target.type) {
+      dragged.parentId = target.parentId;
+      const siblings = book.nodes
+        .filter(n => n.type === target.type && n.parentId === target.parentId && n.id !== dragged.id)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const tIdx = siblings.findIndex(n => n.id === target.id);
+      siblings.splice(tIdx, 0, dragged);
+      siblings.forEach((s, i) => { s.order = i; });
+    } else if (dragged.type === 'paragraph' && target.type === 'chapter') {
+      dragged.parentId = target.id;
+      dragged.order = 9999;
+    } else if (dragged.type === 'subparagraph' && target.type === 'paragraph') {
+      dragged.parentId = target.id;
+      dragged.order = 9999;
+    }
+
+    this.markDirty();
+    this.refreshAllViews();
+  },
+
+  deleteSelectedNode() {
+    const book = this.getCurrentBook();
+    const curr = this.getCurrentNode();
+    if (!book || !curr) return;
+    if (book.nodes.filter(n => n.type === 'chapter').length <= 1 && curr.type === 'chapter') {
+      alert('Il libro deve contenere almeno un Capitolo.');
+      return;
+    }
+    if (!confirm(`Vuoi davvero eliminare "${curr.title}" e gli eventuali elementi sottostanti?`)) return;
+
+    const toDelete = new Set([curr.id]);
+    book.nodes.forEach(n => {
+      if (n.parentId === curr.id) toDelete.add(n.id);
+    });
+    book.nodes.forEach(n => {
+      if (toDelete.has(n.parentId)) toDelete.add(n.id);
+    });
+
+    book.nodes = book.nodes.filter(n => !toDelete.has(n.id));
+    this.currentNodeId = book.nodes[0]?.id || null;
+    this.markDirty();
+    this.refreshAllViews();
+  },
+
+  // --- CALCOLO ETÀ PERSONAGGIO RISPETTO ALLA DATA DEL CAPITOLO/PARAGRAFO ---
+  calculateCharacterAge(charBirthDate, eventDateStr) {
+    if (!charBirthDate || !eventDateStr) return null;
+    const birth = new Date(charBirthDate);
+    const ev = new Date(eventDateStr);
+    if (isNaN(birth.getTime()) || isNaN(ev.getTime())) return null;
+    let age = ev.getFullYear() - birth.getFullYear();
+    const m = ev.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && ev.getDate() < birth.getDate())) age--;
+    return age;
+  },
+
+  // --- ISPETTORE DESTRO (DATE, SOTTOTRAME, PERSONAGGI, LUOGHI, SNAPSHOTS) ---
+  renderInspector() {
+    const book = this.getCurrentBook();
+    const node = this.getCurrentNode();
+    if (!book || !node) return;
+
+    // 1. Arco Temporale Evento
+    const calLabel = document.getElementById('calendar-mode-label');
+    if (calLabel) {
+      calLabel.textContent = book.calendarMode === 'day' ? 'Modalità: Giorno 1, 2...' : 'Modalità: Calendario';
+    }
+    const datesBox = document.getElementById('inspector-dates-box');
+    if (datesBox) {
+      if (book.calendarMode === 'day') {
+        datesBox.innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label>Giorno Inizio</label>
+              <input type="number" min="1" placeholder="Es. 1" value="${this.escapeHtml(node.startDate || '')}"
+                     oninput="App.updateNodeDates(this.value, null)">
+            </div>
+            <div>
+              <label>Giorno Fine</label>
+              <input type="number" min="1" placeholder="Es. 2" value="${this.escapeHtml(node.endDate || '')}"
+                     oninput="App.updateNodeDates(null, this.value)">
+            </div>
+          </div>
+        `;
+      } else {
+        datesBox.innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label>Data Inizio (opz.)</label>
+              <input type="date" value="${this.escapeHtml(node.startDate || '')}"
+                     onchange="App.updateNodeDates(this.value, null)">
+            </div>
+            <div>
+              <label>Data Fine (opz.)</label>
+              <input type="date" value="${this.escapeHtml(node.endDate || '')}"
+                     onchange="App.updateNodeDates(null, this.value)">
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // 2. Sottotrame (Ereditate + Dirette)
+    const subEff = this.getEffectiveEntities(node, 'subplotIds', book);
+    const subBox = document.getElementById('inspector-subplots-box');
+    if (subBox) {
+      const chips = subEff.all.map(subId => {
+        const sub = book.subplots.find(s => s.id === subId);
+        if (!sub) return '';
+        const isInherited = subEff.inherited.includes(subId) && !subEff.direct.includes(subId);
+        return `
+          <span class="chip ${isInherited ? 'inherited' : ''}" style="border-left: 4px solid ${sub.color};"
+                title="${isInherited ? 'Ereditata dal Capitolo superiore' : 'Attribuita direttamente'}">
+            ${isInherited ? '⤷ ' : ''}${this.escapeHtml(sub.name)}
+            ${!isInherited ? `<span class="remove-chip" onclick="App.unassignEntityFromNode('subplotIds', '${sub.id}')">×</span>` : ''}
+          </span>
+        `;
+      }).join('');
+
+      const availableSubs = book.subplots.filter(s => !subEff.direct.includes(s.id));
+      subBox.innerHTML = `
+        <div class="chip-list" style="margin-bottom:8px;">${chips || '<span style="font-size:12px; color:var(--text-muted);">Nessuna sottotrama</span>'}</div>
+        ${availableSubs.length > 0 ? `
+          <select onchange="if(this.value){ App.assignEntityToNode('subplotIds', this.value); this.value=''; }">
+            <option value="">+ Attribuisci sottotrama...</option>
+            ${availableSubs.map(s => `<option value="${s.id}">${this.escapeHtml(s.name)}</option>`).join('')}
+          </select>
+        ` : ''}
+      `;
+    }
+
+    // 3. Personaggi (Ereditati dal Capitolo + Diretti + Calcolo Età)
+    const charEff = this.getEffectiveEntities(node, 'characterIds', book);
+    const charBox = document.getElementById('inspector-characters-box');
+    if (charBox) {
+      const refDate = node.startDate || this.getAncestors(node, book)[0]?.startDate || '';
+      const chips = charEff.all.map(cId => {
+        const ch = book.characters.find(c => c.id === cId);
+        if (!ch) return '';
+        const isInherited = charEff.inherited.includes(cId) && !charEff.direct.includes(cId);
+        const age = book.calendarMode === 'date' ? this.calculateCharacterAge(ch.birthDate, refDate) : null;
+        const ageBadge = age !== null ? ` <small style="opacity:0.8">(${age}a)</small>` : '';
+        return `
+          <span class="chip ${isInherited ? 'inherited' : ''}"
+                title="${isInherited ? 'Ereditato dal Capitolo/Paragrafo superiore' : 'Attribuito direttamente'} — Ruolo: ${this.escapeHtml(ch.role || '-')}">
+            ${isInherited ? '⤷ ' : '👤 '}${this.escapeHtml((ch.firstName + ' ' + ch.lastName).trim())}${ageBadge}
+            ${!isInherited ? `<span class="remove-chip" onclick="App.unassignEntityFromNode('characterIds', '${ch.id}')">×</span>` : ''}
+          </span>
+        `;
+      }).join('');
+
+      const availableChars = book.characters.filter(c => !charEff.direct.includes(c.id));
+      charBox.innerHTML = `
+        <div class="chip-list" style="margin-bottom:8px;">${chips || '<span style="font-size:12px; color:var(--text-muted);">Nessun personaggio attribuito</span>'}</div>
+        ${availableChars.length > 0 ? `
+          <select onchange="if(this.value){ App.assignEntityToNode('characterIds', this.value); this.value=''; }">
+            <option value="">+ Attribuisci personaggio...</option>
+            ${availableChars.map(c => `<option value="${c.id}">${this.escapeHtml(c.firstName + ' ' + c.lastName)} (${this.escapeHtml(c.role || 'Ruolo')})</option>`).join('')}
+          </select>
+        ` : '<div style="font-size:11.5px; color:var(--text-muted);">Crea personaggi con "+ Nuovo" o nella vista Personaggi.</div>'}
+      `;
+    }
+
+    // 4. Luoghi (Ereditati dal Capitolo + Diretti)
+    const locEff = this.getEffectiveEntities(node, 'locationIds', book);
+    const locBox = document.getElementById('inspector-locations-box');
+    if (locBox) {
+      const chips = locEff.all.map(lId => {
+        const loc = book.locations.find(l => l.id === lId);
+        if (!loc) return '';
+        const isInherited = locEff.inherited.includes(lId) && !locEff.direct.includes(lId);
+        return `
+          <span class="chip ${isInherited ? 'inherited' : ''}"
+                title="${isInherited ? 'Ereditato dal Capitolo/Paragrafo superiore' : 'Attribuito direttamente'}">
+            ${isInherited ? '⤷ ' : '📍 '}${this.escapeHtml(loc.name)}
+            ${!isInherited ? `<span class="remove-chip" onclick="App.unassignEntityFromNode('locationIds', '${loc.id}')">×</span>` : ''}
+          </span>
+        `;
+      }).join('');
+
+      const availableLocs = book.locations.filter(l => !locEff.direct.includes(l.id));
+      locBox.innerHTML = `
+        <div class="chip-list" style="margin-bottom:8px;">${chips || '<span style="font-size:12px; color:var(--text-muted);">Nessun luogo attribuito</span>'}</div>
+        ${availableLocs.length > 0 ? `
+          <select onchange="if(this.value){ App.assignEntityToNode('locationIds', this.value); this.value=''; }">
+            <option value="">+ Attribuisci luogo...</option>
+            ${availableLocs.map(l => `<option value="${l.id}">${this.escapeHtml(l.name)}</option>`).join('')}
+          </select>
+        ` : '<div style="font-size:11.5px; color:var(--text-muted);">Crea luoghi con "+ Nuovo" o nella vista Luoghi.</div>'}
+      `;
+    }
+
+    // 5. Snapshots
+    this.renderSnapshotsList();
+  },
+
+  updateNodeDates(startVal, endVal) {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    if (startVal !== null) node.startDate = startVal;
+    if (endVal !== null) node.endDate = endVal;
+    this.markDirty();
+    this.renderInspector();
+    if (this.currentView === 'timeline') this.renderTimelineView();
+  },
+
+  assignEntityToNode(field, entityId) {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    node[field] = node[field] || [];
+    if (!node[field].includes(entityId)) {
+      node[field].push(entityId);
+      this.markDirty();
+      this.renderInspector();
+      if (this.currentView === 'corkboard') this.renderCorkboardView();
+      if (this.currentView === 'timeline') this.renderTimelineView();
+    }
+  },
+
+  unassignEntityFromNode(field, entityId) {
+    const node = this.getCurrentNode();
+    const book = this.getCurrentBook();
+    if (!node || !book) return;
+    node[field] = (node[field] || []).filter(id => id !== entityId);
+    if (field === 'subplotIds' && node.type === 'chapter' && node.subplotIds.length === 0 && book.subplots[0]) {
+      node.subplotIds = [book.subplots[0].id];
+    }
+    this.markDirty();
+    this.renderInspector();
+    if (this.currentView === 'corkboard') this.renderCorkboardView();
+    if (this.currentView === 'timeline') this.renderTimelineView();
+  },
+
+  // --- SCHEDE PERSONAGGI (Nome, Cognome, Ruolo, Data di Nascita, Breve Storia) ---
+  renderCharactersView() {
+    const container = document.getElementById('view-characters');
+    const book = this.getCurrentBook();
+    if (!container || !book) return;
+
+    const cards = book.characters.map(c => {
+      const usedIn = book.nodes.filter(n => this.getEffectiveEntities(n, 'characterIds', book).all.includes(c.id));
+      return `
+        <div class="entity-card">
+          <h3>
+            <span>👤 ${this.escapeHtml(c.firstName)} ${this.escapeHtml(c.lastName)}</span>
+            <button class="btn-sm btn-danger" onclick="App.deleteCharacter('${c.id}')">🗑</button>
+          </h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label>Nome</label>
+              <input type="text" value="${this.escapeHtml(c.firstName)}" oninput="App.updateCharacterField('${c.id}', 'firstName', this.value)">
+            </div>
+            <div>
+              <label>Cognome</label>
+              <input type="text" value="${this.escapeHtml(c.lastName)}" oninput="App.updateCharacterField('${c.id}', 'lastName', this.value)">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label>Ruolo nella Storia</label>
+              <input type="text" value="${this.escapeHtml(c.role)}" placeholder="Protagonista, Antagonista..." oninput="App.updateCharacterField('${c.id}', 'role', this.value)">
+            </div>
+            <div>
+              <label>Data di Nascita</label>
+              <input type="date" value="${this.escapeHtml(c.birthDate || '')}" onchange="App.updateCharacterField('${c.id}', 'birthDate', this.value)">
+            </div>
+          </div>
+          <div>
+            <label>Breve Storia del Personaggio</label>
+            <textarea rows="4" placeholder="Background, psicologia, arco di trasformazione..." oninput="App.updateCharacterField('${c.id}', 'bio', this.value)">${this.escapeHtml(c.bio || '')}</textarea>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted);">
+            Presente in <strong>${usedIn.length}</strong> capitoli/paragrafi
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:20px;">👥 Schede Personaggi</h2>
+          <p style="color:var(--text-muted); font-size:13px;">Ogni campo è modificabile in tempo reale. L'attribuzione a un Capitolo propaga il personaggio ai suoi Paragrafi.</p>
+        </div>
+        <button class="btn-primary" onclick="App.openQuickEntityModal('character')">+ Nuovo Personaggio</button>
+      </div>
+      <div class="cards-grid">
+        ${cards || '<div class="entity-card"><p style="color:var(--text-muted);">Nessun personaggio ancora creato. Clicca su "+ Nuovo Personaggio".</p></div>'}
+      </div>
+    `;
+  },
+
+  updateCharacterField(charId, field, value) {
+    const book = this.getCurrentBook();
+    const ch = book?.characters.find(c => c.id === charId);
+    if (!ch) return;
+    ch[field] = value;
+    this.markDirty();
+    this.renderInspector();
+  },
+
+  deleteCharacter(charId) {
+    const book = this.getCurrentBook();
+    if (!book || !confirm('Eliminare questa scheda personaggio?')) return;
+    book.characters = book.characters.filter(c => c.id !== charId);
+    book.nodes.forEach(n => {
+      n.characterIds = (n.characterIds || []).filter(id => id !== charId);
+    });
+    this.markDirty();
+    this.renderCharactersView();
+    this.renderInspector();
+  },
+
+  // --- SCHEDE LUOGHI (Nome + Descrizione del luogo) ---
+  renderLocationsView() {
+    const container = document.getElementById('view-locations');
+    const book = this.getCurrentBook();
+    if (!container || !book) return;
+
+    const cards = book.locations.map(l => {
+      const usedIn = book.nodes.filter(n => this.getEffectiveEntities(n, 'locationIds', book).all.includes(l.id));
+      return `
+        <div class="entity-card">
+          <h3>
+            <span>📍 ${this.escapeHtml(l.name)}</span>
+            <button class="btn-sm btn-danger" onclick="App.deleteLocation('${l.id}')">🗑</button>
+          </h3>
+          <div>
+            <label>Nome del Luogo</label>
+            <input type="text" value="${this.escapeHtml(l.name)}" oninput="App.updateLocationField('${l.id}', 'name', this.value)">
+          </div>
+          <div>
+            <label>Descrizione del Luogo</label>
+            <textarea rows="5" placeholder="Descrizione sensoriale, storia, dettagli architettonici e atmosfera del luogo..." oninput="App.updateLocationField('${l.id}', 'description', this.value)">${this.escapeHtml(l.description || '')}</textarea>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted);">
+            Presente in <strong>${usedIn.length}</strong> capitoli/paragrafi
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:20px;">📍 Schede Luoghi</h2>
+          <p style="color:var(--text-muted); font-size:13px;">Gestisci le ambientazioni del libro. L'attribuzione a un Capitolo propaga il luogo anche ai Paragrafi sottostanti.</p>
+        </div>
+        <button class="btn-primary" onclick="App.openQuickEntityModal('location')">+ Nuovo Luogo</button>
+      </div>
+      <div class="cards-grid">
+        ${cards || '<div class="entity-card"><p style="color:var(--text-muted);">Nessun luogo ancora creato. Clicca su "+ Nuovo Luogo".</p></div>'}
+      </div>
+    `;
+  },
+
+  updateLocationField(locId, field, value) {
+    const book = this.getCurrentBook();
+    const loc = book?.locations.find(l => l.id === locId);
+    if (!loc) return;
+    loc[field] = value;
+    this.markDirty();
+    this.renderInspector();
+  },
+
+  deleteLocation(locId) {
+    const book = this.getCurrentBook();
+    if (!book || !confirm('Eliminare questa scheda luogo?')) return;
+    book.locations = book.locations.filter(l => l.id !== locId);
+    book.nodes.forEach(n => {
+      n.locationIds = (n.locationIds || []).filter(id => id !== locId);
+    });
+    this.markDirty();
+    this.renderLocationsView();
+    this.renderInspector();
+  },
+
+  // --- GESTIONE SOTTOTRAME ---
+  renderSubplotsView() {
+    const container = document.getElementById('view-subplots');
+    const book = this.getCurrentBook();
+    if (!container || !book) return;
+
+    const cards = book.subplots.map(s => {
+      const count = book.nodes.filter(n => this.getEffectiveEntities(n, 'subplotIds', book).all.includes(s.id)).length;
+      return `
+        <div class="entity-card" style="border-top: 4px solid ${s.color};">
+          <h3>
+            <span>🧵 ${this.escapeHtml(s.name)}</span>
+            ${book.subplots.length > 1 ? `<button class="btn-sm btn-danger" onclick="App.deleteSubplot('${s.id}')">🗑</button>` : '<span class="chip">Standard</span>'}
+          </h3>
+          <div style="display:grid; grid-template-columns: 1fr 90px; gap:8px;">
+            <div>
+              <label>Nome Sottotrama</label>
+              <input type="text" value="${this.escapeHtml(s.name)}" oninput="App.updateSubplotField('${s.id}', 'name', this.value)">
+            </div>
+            <div>
+              <label>Colore Linea</label>
+              <input type="color" value="${s.color || '#6366f1'}" style="height:34px; padding:2px;" onchange="App.updateSubplotField('${s.id}', 'color', this.value)">
+            </div>
+          </div>
+          <div>
+            <label>Descrizione / Obiettivo Narrativo</label>
+            <textarea rows="3" oninput="App.updateSubplotField('${s.id}', 'description', this.value)">${this.escapeHtml(s.description || '')}</textarea>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted);">
+            Coinvolge <strong>${count}</strong> capitoli/paragrafi
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:20px;">🧵 Gestione Sottotrame</h2>
+          <p style="color:var(--text-muted); font-size:13px;">Un capitolo può appartenere a più sottotrame (nella Timeline le linee si uniranno nei punti condivisi).</p>
+        </div>
+        <button class="btn-primary" onclick="App.addSubplot()">+ Nuova Sottotrama</button>
+      </div>
+      <div class="cards-grid">${cards}</div>
+    `;
+  },
+
+  addSubplot() {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const palette = ['#ec4899', '#10b981', '#f59e0b', '#06b6d4', '#8b5cf6', '#ef4444', '#84cc16'];
+    const color = palette[book.subplots.length % palette.length];
+    book.subplots.push({
+      id: this.uid('sub'),
+      name: `Sottotrama ${book.subplots.length + 1}`,
+      color,
+      description: ''
+    });
+    this.markDirty();
+    this.renderSubplotsView();
+    this.renderInspector();
+  },
+
+  updateSubplotField(subId, field, value) {
+    const book = this.getCurrentBook();
+    const sub = book?.subplots.find(s => s.id === subId);
+    if (!sub) return;
+    sub[field] = value;
+    this.markDirty();
+    this.renderInspector();
+  },
+
+  deleteSubplot(subId) {
+    const book = this.getCurrentBook();
+    if (!book || book.subplots.length <= 1) {
+      alert('Deve rimanere almeno la sottotrama standard.');
+      return;
+    }
+    if (!confirm('Eliminare questa sottotrama?')) return;
+    book.subplots = book.subplots.filter(s => s.id !== subId);
+    const fallbackId = book.subplots[0].id;
+    book.nodes.forEach(n => {
+      n.subplotIds = (n.subplotIds || []).filter(id => id !== subId);
+      if (n.type === 'chapter' && n.subplotIds.length === 0) n.subplotIds = [fallbackId];
+    });
+    this.markDirty();
+    this.renderSubplotsView();
+    this.renderInspector();
+  },
+
+  // --- MODALE CREAZIONE RAPIDA PERSONAGGIO / LUOGO ---
+  openQuickEntityModal(kind) {
+    if (kind === 'character') {
+      this.openModal(
+        '👤 Nuovo Personaggio',
+        `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div><label>Nome</label><input type="text" id="qe-char-fn" placeholder="Es. Marco"></div>
+          <div><label>Cognome</label><input type="text" id="qe-char-ln" placeholder="Es. Valeri"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div><label>Ruolo</label><input type="text" id="qe-char-role" placeholder="Es. Protagonista"></div>
+          <div><label>Data di Nascita</label><input type="date" id="qe-char-dob"></div>
+        </div>
+        <div>
+          <label>Breve Storia del Personaggio</label>
+          <textarea id="qe-char-bio" rows="4" placeholder="Storia, carattere, obiettivi..."></textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="qe-assign-now" checked style="width:auto;">
+          Attribuisci subito all'elemento corrente (${this.escapeHtml(this.getCurrentNode()?.title || '')})
+        </label>
+        `,
+        `
+        <button onclick="App.closeModal()">Annulla</button>
+        <button class="btn-primary" onclick="App.saveQuickEntity('character')">Salva Personaggio</button>
+        `
+      );
+    } else {
+      this.openModal(
+        '📍 Nuovo Luogo',
+        `
+        <div><label>Nome del Luogo</label><input type="text" id="qe-loc-name" placeholder="Es. Villa delle Nebbie"></div>
+        <div>
+          <label>Descrizione del Luogo</label>
+          <textarea id="qe-loc-desc" rows="4" placeholder="Descrizione dettagliata del luogo..."></textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="qe-assign-now" checked style="width:auto;">
+          Attribuisci subito all'elemento corrente (${this.escapeHtml(this.getCurrentNode()?.title || '')})
+        </label>
+        `,
+        `
+        <button onclick="App.closeModal()">Annulla</button>
+        <button class="btn-primary" onclick="App.saveQuickEntity('location')">Salva Luogo</button>
+        `
+      );
+    }
+  },
+
+  saveQuickEntity(kind) {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const assignNow = document.getElementById('qe-assign-now')?.checked;
+    if (kind === 'character') {
+      const fn = document.getElementById('qe-char-fn').value.trim() || 'Senza Nome';
+      const ln = document.getElementById('qe-char-ln').value.trim();
+      const role = document.getElementById('qe-char-role').value.trim();
+      const birthDate = document.getElementById('qe-char-dob').value;
+      const bio = document.getElementById('qe-char-bio').value.trim();
+      const newChar = { id: this.uid('char'), firstName: fn, lastName: ln, role, birthDate, bio };
+      book.characters.push(newChar);
+      if (assignNow && this.getCurrentNode()) {
+        this.getCurrentNode().characterIds.push(newChar.id);
+      }
+      if (this.currentView === 'characters') this.renderCharactersView();
+    } else {
+      const name = document.getElementById('qe-loc-name').value.trim() || 'Luogo Senza Nome';
+      const description = document.getElementById('qe-loc-desc').value.trim();
+      const newLoc = { id: this.uid('loc'), name, description };
+      book.locations.push(newLoc);
+      if (assignNow && this.getCurrentNode()) {
+        this.getCurrentNode().locationIds.push(newLoc.id);
+      }
+      if (this.currentView === 'locations') this.renderLocationsView();
+    }
+    this.closeModal();
+    this.markDirty();
+    this.renderInspector();
+  }
+});
+
+// ============================================================================
+// STEP 4: EDITOR AVANZATO, CITAZIONI, FOCUS MODE, SPELLCHECK, SNAPSHOTS & SPLIT
+// ============================================================================
+Object.assign(App, {
+  stripHtml(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html || '';
+    return tmp.textContent || tmp.innerText || '';
+  },
+
+  countWords(html) {
+    const text = this.stripHtml(html).trim();
+    if (!text) return 0;
+    return text.split(/\s+/).filter(Boolean).length;
+  },
+
+  loadNodeIntoEditor() {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    const typeLabels = {
+      chapter: '📘 Capitolo',
+      paragraph: '📄 Paragrafo',
+      subparagraph: '↳ Sottoparagrafo'
+    };
+    const badge = document.getElementById('node-type-badge');
+    if (badge) badge.textContent = typeLabels[node.type] || 'Elemento';
+
+    const titleInput = document.getElementById('node-title-input');
+    if (titleInput) titleInput.value = node.title || '';
+
+    const statusSelect = document.getElementById('node-status-select');
+    if (statusSelect) statusSelect.value = node.status || 'Bozza';
+
+    const surface = document.getElementById('writing-surface');
+    if (surface && document.activeElement !== surface) {
+      surface.innerHTML = node.content || '<p></p>';
+    } else if (surface && surface.dataset.loadedNodeId !== node.id) {
+      surface.innerHTML = node.content || '<p></p>';
+    }
+    if (surface) surface.dataset.loadedNodeId = node.id;
+
+    const notesEditor = document.getElementById('node-notes-editor');
+    if (notesEditor) {
+      notesEditor.innerHTML = node.notes || '';
+      notesEditor.dataset.loadedNodeId = node.id;
+    }
+  },
+
+  updateCurrentNodeTitle(val) {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    node.title = val;
+    this.markDirty();
+    this.renderBinder();
+  },
+
+  updateCurrentNodeStatus(val) {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    node.status = val;
+    this.markDirty();
+    this.renderBinder();
+  },
+
+  onEditorInput() {
+    const node = this.getCurrentNode();
+    const surface = document.getElementById('writing-surface');
+    if (!node || !surface) return;
+    node.content = surface.innerHTML;
+    this.markDirty();
+    this.updateFooter();
+  },
+
+  onNotesInput() {
+    const node = this.getCurrentNode();
+    const notesEl = document.getElementById('node-notes-editor');
+    if (!node || !notesEl) return;
+    node.notes = notesEl.innerHTML;
+    this.markDirty();
+  },
+
+  insertNoteBullet() {
+    const notesEl = document.getElementById('node-notes-editor');
+    if (!notesEl) return;
+    notesEl.focus();
+    document.execCommand('insertUnorderedList', false, null);
+    this.onNotesInput();
+  },
+
+  formatCmd(cmd) {
+    const surface = document.getElementById('writing-surface');
+    if (!surface) return;
+    surface.focus();
+    document.execCommand(cmd, false, null);
+    this.onEditorInput();
+  },
+
+  // Modalità Citazione: tra virgolette «...», indentato rispetto al testo e in corsivo
+  toggleQuoteBlock() {
+    const surface = document.getElementById('writing-surface');
+    if (!surface) return;
+    surface.focus();
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+
+    let container = sel.anchorNode;
+    while (container && container !== surface) {
+      if (container.nodeType === 1 && container.tagName === 'BLOCKQUOTE') {
+        // Esce dalla modalità citazione riportando a paragrafo normale
+        const p = document.createElement('p');
+        p.innerHTML = container.innerHTML;
+        container.parentNode.replaceChild(p, container);
+        this.onEditorInput();
+        return;
+      }
+      container = container.parentNode;
+    }
+
+    const selectedText = sel.toString().trim() || 'Testo citazione...';
+    const html = `<blockquote class="baste-quote">${this.escapeHtml(selectedText)}</blockquote><p><br></p>`;
+    document.execCommand('insertHTML', false, html);
+    this.onEditorInput();
+  },
+
+  // Modalità Concentrazione (Schermo completamente nero #000 e testo bianco #fff)
+  // La riga su cui si scrive resta sempre all'altezza degli occhi (mai sotto metà schermo)
+  toggleFocusMode(enable) {
+    const surface = document.getElementById('writing-surface');
+    if (enable) {
+      document.body.classList.add('focus-mode');
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      setTimeout(() => {
+        if (!surface) return;
+        surface.focus();
+        // Se il cursore non è già nel testo, lo porta alla fine del testo
+        const sel = window.getSelection();
+        if (!sel.rangeCount || !surface.contains(sel.anchorNode)) {
+          const r = document.createRange();
+          r.selectNodeContents(surface);
+          r.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(r);
+        }
+        this.keepCaretAtEyeLevel(true);
+      }, 120);
+    } else {
+      document.body.classList.remove('focus-mode');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      setTimeout(() => this.keepCaretAtEyeLevel(true, true), 60);
+    }
+  },
+
+  // Scorrimento "macchina da scrivere": mantiene la riga del cursore a ~40% dell'altezza schermo
+  keepCaretAtEyeLevel(force = false, normalMode = false) {
+    const isFocus = document.body.classList.contains('focus-mode');
+    if (!isFocus && !normalMode) return;
+    const surface = document.getElementById('writing-surface');
+    const scroller = surface?.closest('.editor-scroll');
+    const sel = window.getSelection();
+    if (!surface || !scroller || !sel || !sel.rangeCount || !surface.contains(sel.anchorNode)) return;
+
+    const range = sel.getRangeAt(0).cloneRange();
+    range.collapse(true);
+    let rect = range.getClientRects()[0];
+    if (!rect || (rect.top === 0 && rect.height === 0)) {
+      let el = range.startContainer;
+      if (el.nodeType !== 1) el = el.parentElement;
+      if (el && el.childNodes[range.startOffset] && el.childNodes[range.startOffset].nodeType === 1) {
+        el = el.childNodes[range.startOffset];
+      }
+      rect = el?.getBoundingClientRect();
+    }
+    if (!rect) return;
+
+    const scrollerRect = scroller.getBoundingClientRect();
+    const caretY = rect.top + rect.height / 2 - scrollerRect.top;
+    if (normalMode) {
+      // In modalità normale si limita a rendere visibile il cursore
+      if (caretY > scrollerRect.height - 60 || caretY < 20) {
+        scroller.scrollTop += caretY - scrollerRect.height / 2;
+      }
+      return;
+    }
+    const targetY = scrollerRect.height * 0.40;
+    const delta = caretY - targetY;
+    if (force || Math.abs(delta) > 2) {
+      scroller.scrollTop += delta;
+    }
+  },
+
+  // Correttore ortografico offline nativo del browser
+  toggleNativeSpellcheck() {
+    const surface = document.getElementById('writing-surface');
+    const btn = document.getElementById('btn-spellcheck-toggle');
+    if (!surface || !btn) return;
+    const isEnabled = surface.getAttribute('spellcheck') !== 'false';
+    const nextState = !isEnabled;
+    surface.setAttribute('spellcheck', nextState ? 'true' : 'false');
+    btn.textContent = `✓ Ortografia ${nextState ? 'ON' : 'OFF'}`;
+  },
+
+  // Controllo grammaticale gratuito senza API key tramite LanguageTool Public API (quando online)
+  async runLanguageToolCheck() {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    const plainText = this.stripHtml(node.content).trim();
+    if (!plainText) {
+      alert('Il testo dell\'elemento corrente è vuoto.');
+      return;
+    }
+    if (!navigator.onLine) {
+      alert('Sei attualmente offline. Il correttore ortografico base del browser è già attivo offline; il controllo grammaticale approfondito gratuito richiede una connessione internet.');
+      return;
+    }
+
+    this.openModal(
+      '🌐 Controllo Grammaticale e Ortografico (LanguageTool Gratuito)',
+      `<div style="padding:12px; text-align:center;">Analisi del testo in corso...</div>`,
+      `<button onclick="App.closeModal()">Chiudi</button>`
+    );
+
+    try {
+      const params = new URLSearchParams();
+      params.append('text', plainText.slice(0, 15000));
+      params.append('language', 'it');
+
+      const resp = await fetch('https://api.languagetool.org/v2/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString()
+      });
+      if (!resp.ok) throw new Error('Servizio temporaneamente occupato (' + resp.status + ')');
+      const data = await resp.json();
+      const matches = data.matches || [];
+
+      if (matches.length === 0) {
+        document.getElementById('app-modal-body').innerHTML = `
+          <div style="padding:16px; background:rgba(16,185,129,0.12); border:1px solid var(--success); border-radius:10px; color:#34d399;">
+            ✅ Nessun errore grammaticale o ortografico rilevato in questo testo!
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = matches.map((m, idx) => {
+        const excerpt = plainText.substring(Math.max(0, m.offset - 20), Math.min(plainText.length, m.offset + m.length + 20));
+        const word = plainText.substring(m.offset, m.offset + m.length);
+        const replacements = (m.replacements || []).slice(0, 5).map(r =>
+          `<button class="btn-sm btn-primary" onclick="App.applySpellReplacement('${this.escapeHtml(word).replace(/'/g, "\\'")}', '${this.escapeHtml(r.value).replace(/'/g, "\\'")}')">${this.escapeHtml(r.value)}</button>`
+        ).join(' ');
+
+        return `
+          <div style="padding:10px; border:1px solid var(--border); border-radius:8px; background:rgba(0,0,0,0.15);">
+            <div style="font-weight:700; font-size:13px; color:#fbbf24;">${idx + 1}. ${this.escapeHtml(m.message)}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin:4px 0;">Contesto: «...${this.escapeHtml(excerpt)}...» — Parola: <strong>${this.escapeHtml(word)}</strong></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+              ${replacements || '<span style="font-size:11.5px; color:var(--text-muted);">Nessun suggerimento automatico</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('app-modal-body').innerHTML = `
+        <div style="font-size:12.5px; color:var(--text-muted);">Trovati <strong>${matches.length}</strong> suggerimenti. Clicca su un suggerimento per sostituirlo nel testo:</div>
+        <div style="display:flex; flex-direction:column; gap:8px; max-height:60vh; overflow-y:auto;">${itemsHtml}</div>
+      `;
+    } catch (err) {
+      document.getElementById('app-modal-body').innerHTML = `
+        <div style="color:var(--danger); font-size:13px;">
+          Impossibile contattare il servizio gratuito online (${this.escapeHtml(err.message)}). Il correttore ortografico offline rimane comunque attivo nell'editor.
+        </div>
+      `;
+    }
+  },
+
+  applySpellReplacement(oldWord, newWord) {
+    const node = this.getCurrentNode();
+    const surface = document.getElementById('writing-surface');
+    if (!node || !surface || !oldWord) return;
+    surface.innerHTML = surface.innerHTML.replace(oldWord, newWord);
+    node.content = surface.innerHTML;
+    this.markDirty();
+    this.updateFooter();
+  },
+
+  // Evidenziazione Personaggi e Luoghi nel testo con Popover rapido
+  highlightEntitiesInEditor() {
+    const book = this.getCurrentBook();
+    const node = this.getCurrentNode();
+    const surface = document.getElementById('writing-surface');
+    if (!book || !node || !surface) return;
+
+    // Rimuove eventuali highlight precedenti per evitare annidamenti
+    surface.querySelectorAll('span.entity-mention').forEach(el => {
+      el.replaceWith(document.createTextNode(el.textContent));
+    });
+
+    const entities = [];
+    book.characters.forEach(c => {
+      const full = (c.firstName + ' ' + c.lastName).trim();
+      if (full.length >= 2) entities.push({ type: 'char', id: c.id, term: full });
+      if (c.firstName && c.firstName.trim().length >= 3) entities.push({ type: 'char', id: c.id, term: c.firstName.trim() });
+    });
+    book.locations.forEach(l => {
+      if (l.name && l.name.trim().length >= 3) entities.push({ type: 'loc', id: l.id, term: l.name.trim() });
+    });
+
+    if (entities.length === 0) {
+      alert('Crea prima almeno un Personaggio o un Luogo per evidenziarli nel testo.');
+      return;
+    }
+
+    entities.sort((a, b) => b.term.length - a.term.length);
+
+    const walker = document.createTreeWalker(surface, NodeFilter.SHOW_TEXT, null);
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+    textNodes.forEach(tNode => {
+      let text = tNode.nodeValue;
+      let replaced = false;
+      let html = this.escapeHtml(text);
+      entities.forEach(ent => {
+        const escapedTerm = ent.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`\\b(${escapedTerm})\\b`, 'gi');
+        if (regex.test(html)) {
+          replaced = true;
+          html = html.replace(regex, `<span class="entity-mention" data-ent-type="${ent.type}" data-ent-id="${ent.id}">$1</span>`);
+        }
+      });
+      if (replaced) {
+        const wrapper = document.createElement('span');
+        wrapper.innerHTML = html;
+        tNode.replaceWith(...wrapper.childNodes);
+      }
+    });
+
+    node.content = surface.innerHTML;
+    this.markDirty();
+  },
+
+  // --- SNAPSHOTS (ISTANTANEE DI VERSIONE STILE SCRIVENER) ---
+  takeSnapshot() {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    node.snapshots = node.snapshots || [];
+    const label = prompt('Nome istantanea (opzionale):', `Versione ${node.snapshots.length + 1}`);
+    if (label === null) return;
+    node.snapshots.unshift({
+      id: this.uid('snap'),
+      label: label.trim() || `Versione ${node.snapshots.length + 1}`,
+      timestamp: new Date().toISOString(),
+      content: node.content,
+      wordCount: this.countWords(node.content)
+    });
+    this.markDirty();
+    this.renderSnapshotsList();
+  },
+
+  renderSnapshotsList() {
+    const box = document.getElementById('inspector-snapshots-box');
+    const node = this.getCurrentNode();
+    if (!box || !node) return;
+    const snaps = node.snapshots || [];
+    if (snaps.length === 0) {
+      box.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted);">Nessuna istantanea salvata per questo elemento.</div>`;
+      return;
+    }
+    box.innerHTML = `<div style="display:flex; flex-direction:column; gap:6px;">` +
+      snaps.map(s => `
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-input); padding:6px 9px; border-radius:6px; border:1px solid var(--border); font-size:12px;">
+          <div>
+            <div style="font-weight:600;">${this.escapeHtml(s.label)}</div>
+            <div style="font-size:10.5px; color:var(--text-muted);">${new Date(s.timestamp).toLocaleString('it-IT')} (${s.wordCount} par.)</div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button class="btn-sm" onclick="App.previewSnapshot('${s.id}')" title="Visualizza o Ripristina">👁</button>
+            <button class="btn-sm btn-danger" onclick="App.deleteSnapshot('${s.id}')" title="Elimina">×</button>
+          </div>
+        </div>
+      `).join('') + `</div>`;
+  },
+
+  previewSnapshot(snapId) {
+    const node = this.getCurrentNode();
+    const snap = node?.snapshots?.find(s => s.id === snapId);
+    if (!snap) return;
+    this.openModal(
+      `📸 Istantanea: ${this.escapeHtml(snap.label)}`,
+      `
+      <div style="font-size:12px; color:var(--text-muted);">Salvata il ${new Date(snap.timestamp).toLocaleString('it-IT')} — ${snap.wordCount} parole</div>
+      <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:8px; padding:16px; max-height:50vh; overflow-y:auto; font-family:var(--font-serif); line-height:1.6;">
+        ${snap.content}
+      </div>
+      `,
+      `
+      <button onclick="App.closeModal()">Chiudi</button>
+      <button class="btn-primary" onclick="App.restoreSnapshot('${snap.id}')">⏪ Ripristina questa Versione</button>
+      `
+    );
+  },
+
+  restoreSnapshot(snapId) {
+    const node = this.getCurrentNode();
+    const snap = node?.snapshots?.find(s => s.id === snapId);
+    if (!snap) return;
+    if (!confirm('Ripristinare questa versione? Il testo attuale verrà sostituito.')) return;
+    node.content = snap.content;
+    this.closeModal();
+    this.loadNodeIntoEditor();
+    this.markDirty();
+    this.updateFooter();
+  },
+
+  deleteSnapshot(snapId) {
+    const node = this.getCurrentNode();
+    if (!node) return;
+    node.snapshots = (node.snapshots || []).filter(s => s.id !== snapId);
+    this.markDirty();
+    this.renderSnapshotsList();
+  },
+
+  // --- SPLIT SCREEN (SECONDO PANNELLO DI RIFERIMENTO) ---
+  toggleSplitScreen() {
+    const pane = document.getElementById('secondary-pane');
+    const btn = document.getElementById('btn-split-screen');
+    if (!pane) return;
+    const isHidden = pane.style.display === 'none';
+    pane.style.display = isHidden ? 'flex' : 'none';
+    if (btn) btn.classList.toggle('active', isHidden);
+    if (isHidden) {
+      this.populateSplitSelector();
+    }
+  },
+
+  populateSplitSelector() {
+    const sel = document.getElementById('split-ref-selector');
+    const book = this.getCurrentBook();
+    if (!sel || !book) return;
+    const nodeOpts = this.getOrderedNodes(book).map(n =>
+      `<option value="node:${n.id}">📄 ${this.escapeHtml(n.title)}</option>`
+    ).join('');
+    const charOpts = book.characters.map(c =>
+      `<option value="char:${c.id}">👤 ${this.escapeHtml(c.firstName + ' ' + c.lastName)}</option>`
+    ).join('');
+    const locOpts = book.locations.map(l =>
+      `<option value="loc:${l.id}">📍 ${this.escapeHtml(l.name)}</option>`
+    ).join('');
+
+    sel.innerHTML = `
+      <optgroup label="Capitoli e Paragrafi">${nodeOpts}</optgroup>
+      <optgroup label="Schede Personaggi">${charOpts}</optgroup>
+      <optgroup label="Schede Luoghi">${locOpts}</optgroup>
+    `;
+    if (sel.value) this.renderSplitReference(sel.value);
+  },
+
+  renderSplitReference(val) {
+    const box = document.getElementById('split-ref-content');
+    const book = this.getCurrentBook();
+    if (!box || !book || !val) return;
+    const [kind, id] = val.split(':');
+    if (kind === 'node') {
+      const n = this.getNodeById(id, book);
+      if (!n) return;
+      box.innerHTML = `
+        <h3 style="margin-bottom:8px;">${this.escapeHtml(n.title)} <span class="chip">${this.escapeHtml(n.status)}</span></h3>
+        ${n.notes ? `<div style="background:var(--accent-soft); padding:10px; border-radius:8px; margin-bottom:12px; font-size:12.5px;"><strong>Note:</strong> ${n.notes}</div>` : ''}
+        <div style="font-family:var(--font-serif); font-size:16px; line-height:1.7;">${n.content}</div>
+      `;
+    } else if (kind === 'char') {
+      const c = book.characters.find(x => x.id === id);
+      if (!c) return;
+      box.innerHTML = `
+        <h3>👤 ${this.escapeHtml(c.firstName)} ${this.escapeHtml(c.lastName)}</h3>
+        <p style="color:var(--text-muted); margin:6px 0;"><strong>Ruolo:</strong> ${this.escapeHtml(c.role || '-')} | <strong>Nascita:</strong> ${this.escapeHtml(c.birthDate || '-')}</p>
+        <hr style="border-color:var(--border); margin:10px 0;">
+        <div style="white-space:pre-wrap;">${this.escapeHtml(c.bio || 'Nessuna biografia inserita.')}</div>
+      `;
+    } else if (kind === 'loc') {
+      const l = book.locations.find(x => x.id === id);
+      if (!l) return;
+      box.innerHTML = `
+        <h3>📍 ${this.escapeHtml(l.name)}</h3>
+        <hr style="border-color:var(--border); margin:10px 0;">
+        <div style="white-space:pre-wrap;">${this.escapeHtml(l.description || 'Nessuna descrizione inserita.')}</div>
+      `;
+    }
+  }
+});
+
+// ============================================================================
+// STEP 5: TIMELINE ORIZZONTALE INTERATTIVA & CONVERGENZA/UNIONE SOTTOTRAME
+// ============================================================================
+Object.assign(App, {
+  timelineZoomPxPerUnit: 90,
+  timelineFilterType: 'all', // 'all', 'chapter', 'paragraph'
+
+  // Converte una data o un giorno relativo in un indice numerico intero (giorni)
+  parseTimeUnit(val, calendarMode) {
+    if (!val && val !== 0) return null;
+    if (calendarMode === 'day') {
+      const n = parseInt(val, 10);
+      return isNaN(n) ? null : n;
+    } else {
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return null;
+      return Math.floor(d.getTime() / 86400000);
+    }
+  },
+
+  // Converte l'indice numerico (giorni) nella stringa data ('YYYY-MM-DD' o '1', '2'...)
+  formatTimeUnit(unitInt, calendarMode, display = false) {
+    if (unitInt === null || unitInt === undefined || isNaN(unitInt)) return '';
+    if (calendarMode === 'day') {
+      const dayNum = Math.max(1, Math.round(unitInt));
+      return display ? `Giorno ${dayNum}` : String(dayNum);
+    } else {
+      const ms = Math.round(unitInt) * 86400000;
+      const d = new Date(ms);
+      const iso = d.toISOString().slice(0, 10);
+      if (!display) return iso;
+      const [y, m, day] = iso.split('-');
+      return `${day}/${m}/${y}`;
+    }
+  },
+
+  renderTimelineView() {
+    const container = document.getElementById('view-timeline');
+    const book = this.getCurrentBook();
+    if (!container || !book) return;
+
+    const calMode = book.calendarMode || 'date';
+    const allNodes = this.getOrderedNodes(book).filter(n => {
+      if (this.timelineFilterType === 'chapter') return n.type === 'chapter';
+      if (this.timelineFilterType === 'paragraph') return n.type === 'paragraph';
+      return n.type === 'chapter' || n.type === 'paragraph';
+    });
+
+    const scheduled = [];
+    const unscheduled = [];
+
+    allNodes.forEach(n => {
+      let sUnit = this.parseTimeUnit(n.startDate, calMode);
+      let eUnit = this.parseTimeUnit(n.endDate, calMode);
+      if (sUnit !== null && eUnit === null) eUnit = sUnit;
+      if (eUnit !== null && sUnit === null) sUnit = eUnit;
+      if (sUnit !== null && eUnit !== null) {
+        if (eUnit < sUnit) { const t = sUnit; sUnit = eUnit; eUnit = t; }
+        scheduled.push({ node: n, startUnit: sUnit, endUnit: eUnit });
+      } else {
+        unscheduled.push(n);
+      }
+    });
+
+    // Calcolo range temporale della timeline
+    let minUnit, maxUnit;
+    if (scheduled.length > 0) {
+      minUnit = Math.min(...scheduled.map(s => s.startUnit)) - 1;
+      maxUnit = Math.max(...scheduled.map(s => s.endUnit)) + 3;
+      if (calMode === 'day' && minUnit < 1) minUnit = 1;
+    } else {
+      if (calMode === 'day') {
+        minUnit = 1;
+        maxUnit = 15;
+      } else {
+        const todayUnit = Math.floor(Date.now() / 86400000);
+        minUnit = todayUnit - 2;
+        maxUnit = todayUnit + 14;
+      }
+    }
+
+    const totalUnits = Math.max(10, maxUnit - minUnit + 1);
+    const pxPerUnit = this.timelineZoomPxPerUnit;
+    const leftMargin = 220;
+    const headerHeight = 52;
+    const laneHeight = 95;
+    const canvasWidth = leftMargin + totalUnits * pxPerUnit + 120;
+    const subplots = book.subplots;
+    const canvasHeight = Math.max(520, headerHeight + subplots.length * laneHeight + 120);
+
+    // Costruzione posizionamento orizzontale e verticale (con convergenza per sottotrame condivise)
+    // Se un elemento appartiene a più sottotrame, si posiziona nel punto di convergenza (media Y delle sottotrame coinvolte)
+    // e le linee delle sottotrame si fondono in quell'unico nodo!
+    scheduled.sort((a, b) => a.startUnit - b.startUnit || (a.node.order - b.node.order));
+
+    const laneCenterY = (subIdx) => headerHeight + subIdx * laneHeight + laneHeight / 2;
+
+    const placedItems = scheduled.map((item, idx) => {
+      const subIds = this.getEffectiveEntities(item.node, 'subplotIds', book).all;
+      const subIndices = subIds
+        .map(id => subplots.findIndex(s => s.id === id))
+        .filter(i => i >= 0);
+      if (subIndices.length === 0) subIndices.push(0);
+
+      const avgLaneIdx = subIndices.reduce((acc, v) => acc + v, 0) / subIndices.length;
+      const baseY = headerHeight + avgLaneIdx * laneHeight + laneHeight / 2;
+      // Piccolo offset verticale se due nodi hanno esattamente stessa Y e si sovrappongono in X
+      const x = leftMargin + (item.startUnit - minUnit) * pxPerUnit;
+      const durationUnits = Math.max(1, item.endUnit - item.startUnit + 1);
+      const w = Math.max(76, durationUnits * pxPerUnit - 8);
+
+      return {
+        ...item,
+        subIds,
+        subIndices,
+        x,
+        w,
+        centerY: baseY,
+        topY: baseY - 17
+      };
+    });
+
+    // Risoluzione collisioni verticali leggere per nodi sulla stessa corsia/convergenza
+    for (let i = 0; i < placedItems.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const a = placedItems[j];
+        const b = placedItems[i];
+        const overlapX = (b.x < a.x + a.w + 4) && (b.x + b.w + 4 > a.x);
+        const overlapY = Math.abs(b.topY - a.topY) < 32;
+        if (overlapX && overlapY) {
+          b.topY = a.topY + 36;
+          b.centerY = b.topY + 17;
+        }
+      }
+    }
+
+    // Disegno griglia temporale e corsie Sottotrame in SVG
+    let gridSvg = '';
+    for (let u = minUnit; u <= maxUnit; u++) {
+      const gx = leftMargin + (u - minUnit) * pxPerUnit;
+      const label = this.formatTimeUnit(u, calMode, true);
+      gridSvg += `
+        <line x1="${gx}" y1="0" x2="${gx}" y2="${canvasHeight}" style="stroke:var(--border)" stroke-width="1" />
+        <text x="${gx + 6}" y="30" style="fill:var(--text-faint)" font-size="11" font-weight="500">${label}</text>
+      `;
+    }
+
+    // Disegno corsie di sfondo ed etichette Sottotrame a sinistra
+    let lanesSvg = '';
+    subplots.forEach((sub, sIdx) => {
+      const yTop = headerHeight + sIdx * laneHeight;
+      const yMid = laneCenterY(sIdx);
+      lanesSvg += `
+        <rect x="0" y="${yTop}" width="${canvasWidth}" height="${laneHeight}" style="fill:${sIdx % 2 === 0 ? 'var(--bg-hover)' : 'transparent'}" />
+        <line x1="0" y1="${yTop + laneHeight}" x2="${canvasWidth}" y2="${yTop + laneHeight}" style="stroke:var(--border)" stroke-width="1" />
+        <line x1="${leftMargin}" y1="${yMid}" x2="${canvasWidth}" y2="${yMid}" stroke="${sub.color}" stroke-width="1.5" stroke-dasharray="5,6" opacity="0.35" />
+        <rect x="10" y="${yMid - 18}" width="${leftMargin - 24}" height="36" rx="9" style="fill:var(--bg-panel)" stroke="${sub.color}" stroke-width="1.5" />
+        <text x="22" y="${yMid + 4}" style="fill:var(--text-main)" font-size="12" font-weight="600">${this.escapeHtml(sub.name.slice(0, 22))}</text>
+      `;
+    });
+
+    // Disegno dei flussi continui delle Sottotrame (con UNIONE / MERGE nei nodi condivisi!)
+    let pathsSvg = '';
+    subplots.forEach((sub, sIdx) => {
+      const subNodes = placedItems.filter(it => it.subIndices.includes(sIdx));
+      if (subNodes.length === 0) return;
+
+      let d = '';
+      subNodes.forEach((pt, idx) => {
+        const startX = pt.x;
+        const endX = pt.x + pt.w;
+        const y = pt.centerY;
+        if (idx === 0) {
+          // Dal bordo sinistro della corsia al primo nodo
+          const originY = laneCenterY(sIdx);
+          const leadX = Math.max(leftMargin, startX - 45);
+          d += `M ${leftMargin} ${originY} L ${leadX} ${originY} C ${leadX + 20} ${originY}, ${startX - 20} ${y}, ${startX} ${y} L ${endX} ${y}`;
+        } else {
+          const prev = subNodes[idx - 1];
+          const pX = prev.x + prev.w;
+          const pY = prev.centerY;
+          const midX = (pX + startX) / 2;
+          d += ` C ${midX} ${pY}, ${midX} ${y}, ${startX} ${y} L ${endX} ${y}`;
+        }
+      });
+
+      pathsSvg += `
+        <path d="${d}" fill="none" stroke="${sub.color}" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+      `;
+    });
+
+    // Barre interattive dei Capitoli/Paragrafi sulla Timeline
+    const barsHtml = placedItems.map(it => {
+      const isMerged = it.subIndices.length > 1;
+      const primaryColor = subplots[it.subIndices[0]]?.color || '#6366f1';
+      const borderStyle = isMerged
+        ? `border: 2px solid var(--text-main); box-shadow: 0 0 0 2px ${primaryColor}, 0 6px 16px rgba(0,0,0,0.45);`
+        : `border: 2px solid ${primaryColor};`;
+      const typePrefix = it.node.type === 'chapter' ? '📘' : '📄';
+      const mergeBadge = isMerged
+        ? `<span title="Punto di unione di ${it.subIndices.length} sottotrame" style="background:var(--text-main); color:var(--bg-app); border-radius:999px; padding:1px 6px; font-size:10px; font-weight:800; margin-left:6px;">⚡ Unione (${it.subIndices.length})</span>`
+        : '';
+      const dateRangeLabel = `${this.formatTimeUnit(it.startUnit, calMode, true)} → ${this.formatTimeUnit(it.endUnit, calMode, true)}`;
+
+      return `
+        <div class="timeline-node-bar"
+             style="left:${it.x}px; top:${it.topY}px; width:${it.w}px; ${borderStyle}"
+             title="${this.escapeHtml(it.node.title)} (${dateRangeLabel}) — Doppio click per scrivere, trascina per cambiare date"
+             ondblclick="App.openNodeFromTimeline('${it.node.id}')"
+             onmousedown="App.startTimelineDrag(event, '${it.node.id}', 'move', ${it.startUnit}, ${it.endUnit})">
+          <div class="resize-handle resize-left" onmousedown="event.stopPropagation(); App.startTimelineDrag(event, '${it.node.id}', 'start', ${it.startUnit}, ${it.endUnit})"></div>
+          <span style="overflow:hidden; text-overflow:ellipsis;">${typePrefix} ${this.escapeHtml(it.node.title)}</span>
+          ${mergeBadge}
+          <div class="resize-handle resize-right" onmousedown="event.stopPropagation(); App.startTimelineDrag(event, '${it.node.id}', 'end', ${it.startUnit}, ${it.endUnit})"></div>
+        </div>
+      `;
+    }).join('');
+
+    // Lista laterale elementi senza data (assegnabili con 1 click)
+    const unscheduledHtml = unscheduled.map(n => `
+      <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+        <div style="font-weight:600; font-size:12.5px;">${n.type === 'chapter' ? '📘' : '📄'} ${this.escapeHtml(n.title)}</div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn-sm btn-primary" style="flex:1; justify-content:center;" onclick="App.assignDefaultDateToNode('${n.id}', ${minUnit + 1})">
+            + Posiziona in Timeline
+          </button>
+          <button class="btn-sm" onclick="App.openNodeFromTimeline('${n.id}')" title="Apri nell'editor">✎</button>
+        </div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="timeline-wrapper">
+        <div class="timeline-controls">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h3 style="font-size:16px;">⏳ Timeline Orizzontale & Convergenza Sottotrame</h3>
+            <span class="chip">${calMode === 'day' ? '🔢 Giorno 1, Giorno 2...' : '📅 Calendario Standard'}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="margin:0;">Mostra:</label>
+            <select style="width:170px;" onchange="App.timelineFilterType = this.value; App.renderTimelineView()">
+              <option value="all" ${this.timelineFilterType === 'all' ? 'selected' : ''}>Capitoli e Paragrafi</option>
+              <option value="chapter" ${this.timelineFilterType === 'chapter' ? 'selected' : ''}>Solo Capitoli</option>
+              <option value="paragraph" ${this.timelineFilterType === 'paragraph' ? 'selected' : ''}>Solo Paragrafi</option>
+            </select>
+            <button class="btn-sm" onclick="App.timelineZoomPxPerUnit = Math.max(50, App.timelineZoomPxPerUnit - 20); App.renderTimelineView()">🔍−</button>
+            <button class="btn-sm" onclick="App.timelineZoomPxPerUnit = Math.min(200, App.timelineZoomPxPerUnit + 20); App.renderTimelineView()">🔍+</button>
+            <button class="btn-sm" onclick="App.openBookModal('edit')">⚙️ Cambia Calendario/Giorni</button>
+          </div>
+        </div>
+        <div style="padding:6px 18px; background:var(--accent-soft); border-bottom:1px solid var(--border); font-size:12px; color:var(--text-muted);">
+          💡 <strong>Trascina</strong> un elemento a destra/sinistra per aggiornare automaticamente le date di inizio e fine. <strong>Trascina i bordi</strong> per cambiarne la durata. <strong>Doppio click</strong> su un elemento per aprirlo subito nell'editor di scrittura. Quando un capitolo/paragrafo appartiene a più sottotrame, le linee convergono nel nodo <strong style="color:var(--text-main);">⚡ Unione</strong>.
+        </div>
+        <div class="timeline-body">
+          <div class="unscheduled-sidebar">
+            <div style="font-weight:700; font-size:12px; text-transform:uppercase; color:var(--text-muted);">
+              Elementi senza data (${unscheduled.length})
+            </div>
+            ${unscheduledHtml || '<div style="font-size:12px; color:var(--text-muted);">Tutti i capitoli e paragrafi hanno una data assegnata!</div>'}
+          </div>
+          <div class="timeline-canvas-scroll" id="timeline-scroll-area">
+            <div class="timeline-svg-container" style="width:${canvasWidth}px; height:${canvasHeight}px;">
+              <svg width="${canvasWidth}" height="${canvasHeight}" style="position:absolute; left:0; top:0; pointer-events:none;">
+                <rect x="0" y="0" width="${canvasWidth}" height="${headerHeight}" style="fill:var(--bg-sidebar)" />
+                ${gridSvg}
+                ${lanesSvg}
+                ${pathsSvg}
+              </svg>
+              ${barsHtml}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  assignDefaultDateToNode(nodeId, defaultUnit) {
+    const book = this.getCurrentBook();
+    const node = this.getNodeById(nodeId, book);
+    if (!book || !node) return;
+    const calMode = book.calendarMode || 'date';
+    node.startDate = this.formatTimeUnit(defaultUnit, calMode, false);
+    node.endDate = this.formatTimeUnit(defaultUnit + 1, calMode, false);
+    this.markDirty();
+    this.renderTimelineView();
+    this.renderInspector();
+  },
+
+  openNodeFromTimeline(nodeId) {
+    this.currentNodeId = nodeId;
+    this.switchView('editor');
+    this.selectNode(nodeId);
+    setTimeout(() => document.getElementById('writing-surface')?.focus(), 80);
+  },
+
+  startTimelineDrag(event, nodeId, mode, initialStartUnit, initialEndUnit) {
+    if (event.button !== 0) return;
+    const book = this.getCurrentBook();
+    const node = this.getNodeById(nodeId, book);
+    if (!book || !node) return;
+
+    const calMode = book.calendarMode || 'date';
+    const startX = event.clientX;
+    const pxPerUnit = this.timelineZoomPxPerUnit;
+    const barEl = event.currentTarget.classList.contains('timeline-node-bar')
+      ? event.currentTarget
+      : event.currentTarget.parentElement;
+    const origLeft = parseFloat(barEl.style.left) || 0;
+    const origWidth = parseFloat(barEl.style.width) || 80;
+
+    let moved = false;
+    const onMouseMove = (moveEv) => {
+      const dx = moveEv.clientX - startX;
+      if (Math.abs(dx) > 3) moved = true;
+      if (mode === 'move') {
+        barEl.style.left = (origLeft + dx) + 'px';
+      } else if (mode === 'start') {
+        barEl.style.left = (origLeft + dx) + 'px';
+        barEl.style.width = Math.max(40, origWidth - dx) + 'px';
+      } else if (mode === 'end') {
+        barEl.style.width = Math.max(40, origWidth + dx) + 'px';
+      }
+    };
+
+    const onMouseUp = (upEv) => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      if (!moved) return;
+
+      const dx = upEv.clientX - startX;
+      const deltaUnits = Math.round(dx / pxPerUnit);
+      if (deltaUnits === 0) {
+        this.renderTimelineView();
+        return;
+      }
+
+      let newStart = initialStartUnit;
+      let newEnd = initialEndUnit;
+      if (mode === 'move') {
+        newStart += deltaUnits;
+        newEnd += deltaUnits;
+      } else if (mode === 'start') {
+        newStart = Math.min(initialEndUnit, initialStartUnit + deltaUnits);
+      } else if (mode === 'end') {
+        newEnd = Math.max(initialStartUnit, initialEndUnit + deltaUnits);
+      }
+
+      if (calMode === 'day') {
+        newStart = Math.max(1, newStart);
+        newEnd = Math.max(newStart, newEnd);
+      }
+
+      node.startDate = this.formatTimeUnit(newStart, calMode, false);
+      node.endDate = this.formatTimeUnit(newEnd, calMode, false);
+      this.markDirty();
+      this.renderTimelineView();
+      if (this.currentNodeId === node.id) this.renderInspector();
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  }
+});
+
+// ============================================================================
+// STEP 6 & 7: CORKBOARD, TROVA/SOSTITUISCI GLOBALE, ESPORTAZIONE LIBRO PDF/TXT & AVVIO
+// ============================================================================
+Object.assign(App, {
+  // --- VISTA BACHECA (CORKBOARD STILE SCRIVENER) ---
+  renderCorkboardView() {
+    const container = document.getElementById('view-corkboard');
+    const book = this.getCurrentBook();
+    if (!container || !book) return;
+
+    const nodes = this.getOrderedNodes(book);
+    const cards = nodes.map(n => {
+      const subEff = this.getEffectiveEntities(n, 'subplotIds', book);
+      const charEff = this.getEffectiveEntities(n, 'characterIds', book);
+      const locEff = this.getEffectiveEntities(n, 'locationIds', book);
+      const words = this.countWords(n.content);
+      const excerpt = this.stripHtml(n.content).slice(0, 180) || 'Nessun testo scritto...';
+
+      const subBadges = subEff.all.map(id => {
+        const s = book.subplots.find(x => x.id === id);
+        return s ? `<span class="chip" style="border-left:3px solid ${s.color}; font-size:11px;">${this.escapeHtml(s.name)}</span>` : '';
+      }).join('');
+
+      return `
+        <div class="entity-card" style="cursor:pointer;" ondblclick="App.openNodeFromTimeline('${n.id}')">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-weight:700; font-size:14.5px;">
+              ${n.type === 'chapter' ? '📘' : n.type === 'paragraph' ? '📄' : '↳'} ${this.escapeHtml(n.title)}
+            </span>
+            <select style="width:125px; font-size:11.5px; padding:3px 6px;" onchange="App.quickUpdateStatus('${n.id}', this.value)">
+              <option value="Bozza" ${n.status === 'Bozza' ? 'selected' : ''}>📝 Bozza</option>
+              <option value="Revisione 1" ${n.status === 'Revisione 1' ? 'selected' : ''}>🔍 Revisione 1</option>
+              <option value="Revisione 2" ${n.status === 'Revisione 2' ? 'selected' : ''}>✨ Revisione 2</option>
+              <option value="Completo" ${n.status === 'Completo' ? 'selected' : ''}>✅ Completo</option>
+            </select>
+          </div>
+          <div style="font-size:12.5px; color:var(--text-muted); font-family:var(--font-serif); line-height:1.5; background:var(--bg-input); padding:10px; border-radius:8px; min-height:68px;">
+            ${this.escapeHtml(excerpt)}${excerpt.length >= 180 ? '...' : ''}
+          </div>
+          ${n.notes ? `<div style="font-size:12px; background:rgba(245,158,11,0.1); border-left:3px solid var(--warning); padding:6px 10px; border-radius:4px;">📌 ${n.notes}</div>` : ''}
+          <div class="chip-list">${subBadges}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); margin-top:auto; padding-top:6px; border-top:1px solid var(--border);">
+            <span>👥 ${charEff.all.length} | 📍 ${locEff.all.length} | 📝 ${words} parole</span>
+            <button class="btn-sm btn-primary" onclick="App.openNodeFromTimeline('${n.id}')">Apri Editor</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:20px;">🗂️ Bacheca (Corkboard)</h2>
+          <p style="color:var(--text-muted); font-size:13px;">Visione d'insieme di capitoli, paragrafi, stati di avanzamento, sottotrame e note. Doppio click su una scheda per aprirla.</p>
+        </div>
+      </div>
+      <div class="cards-grid">${cards}</div>
+    `;
+  },
+
+  quickUpdateStatus(nodeId, newStatus) {
+    const node = this.getNodeById(nodeId);
+    if (!node) return;
+    node.status = newStatus;
+    this.markDirty();
+    this.renderBinder();
+    if (this.currentNodeId === nodeId) this.loadNodeIntoEditor();
+  },
+
+  // --- TROVA E SOSTITUISCI GLOBALE SU TUTTO IL LIBRO ---
+  openSearchModal() {
+    this.openModal(
+      '🔍 Trova e Sostituisci nel Libro',
+      `
+      <div>
+        <label>Testo da cercare</label>
+        <input type="text" id="global-search-find" placeholder="Parola, frase o nome personaggio..." oninput="App.previewGlobalSearch()">
+      </div>
+      <div>
+        <label>Sostituisci con (opzionale)</label>
+        <input type="text" id="global-search-replace" placeholder="Nuovo testo...">
+      </div>
+      <div id="global-search-results" style="max-height:42vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px; font-size:12.5px;"></div>
+      `,
+      `
+      <button onclick="App.closeModal()">Chiudi</button>
+      <button class="btn-primary" onclick="App.executeGlobalReplace()">Sostituisci in tutto il Libro</button>
+      `
+    );
+  },
+
+  previewGlobalSearch() {
+    const query = (document.getElementById('global-search-find')?.value || '').trim();
+    const resBox = document.getElementById('global-search-results');
+    const book = this.getCurrentBook();
+    if (!resBox || !book) return;
+    if (query.length < 2) {
+      resBox.innerHTML = '<div style="color:var(--text-muted);">Inserisci almeno 2 caratteri per cercare.</div>';
+      return;
+    }
+    const qLower = query.toLowerCase();
+    const hits = [];
+    this.getOrderedNodes(book).forEach(n => {
+      const plain = this.stripHtml(n.content);
+      const idx = plain.toLowerCase().indexOf(qLower);
+      if (idx !== -1 || n.title.toLowerCase().includes(qLower)) {
+        const snippet = idx !== -1
+          ? plain.substring(Math.max(0, idx - 30), Math.min(plain.length, idx + query.length + 40))
+          : n.title;
+        hits.push({ node: n, snippet });
+      }
+    });
+
+    resBox.innerHTML = hits.length === 0
+      ? '<div style="color:var(--text-muted);">Nessuna corrispondenza trovata.</div>'
+      : hits.map(h => `
+          <div style="padding:8px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:700;">${this.escapeHtml(h.node.title)}</div>
+              <div style="color:var(--text-muted); font-size:11.5px;">...${this.escapeHtml(h.snippet)}...</div>
+            </div>
+            <button class="btn-sm" onclick="App.closeModal(); App.openNodeFromTimeline('${h.node.id}')">Vai</button>
+          </div>
+        `).join('');
+  },
+
+  executeGlobalReplace() {
+    const findStr = document.getElementById('global-search-find')?.value || '';
+    const replaceStr = document.getElementById('global-search-replace')?.value ?? '';
+    const book = this.getCurrentBook();
+    if (!findStr || !book) return;
+    if (!confirm(`Sostituire tutte le occorrenze di "${findStr}" con "${replaceStr}" in tutto il libro?`)) return;
+
+    const escaped = findStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'g');
+    let count = 0;
+
+    book.nodes.forEach(n => {
+      if (n.content && regex.test(n.content)) {
+        n.content = n.content.replace(regex, () => { count++; return replaceStr; });
+      }
+      if (n.title && regex.test(n.title)) {
+        n.title = n.title.replace(regex, replaceStr);
+      }
+    });
+
+    this.markDirty();
+    this.loadNodeIntoEditor();
+    this.renderBinder();
+    this.previewGlobalSearch();
+    alert(`Sostituzione completata (${count} occorrenze aggiornate).`);
+  },
+
+  // --- ESPORTAZIONE TXT E PDF (STILE LIBRO CON REGOLA STATO AVANZAMENTO) ---
+  openExportModal() {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const chapters = book.nodes.filter(n => n.type === 'chapter').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const paragraphs = book.nodes.filter(n => n.type === 'paragraph' || n.type === 'subparagraph');
+
+    this.openModal(
+      '📖 Esporta Manoscritto (PDF Libro o TXT)',
+      `
+      <div>
+        <label>Cosa vuoi esportare?</label>
+        <select id="export-scope-select" onchange="App.onExportScopeChange(this.value)">
+          <option value="book">📚 Tutto il Libro («${this.escapeHtml(book.title)}»)</option>
+          <option value="chapter">📘 Un Singolo Capitolo (inclusi i suoi paragrafi)</option>
+          <option value="paragraph">📄 Un Singolo Paragrafo / Sottoparagrafo</option>
+        </select>
+      </div>
+      <div id="export-chapter-picker" style="display:none;">
+        <label>Seleziona Capitolo</label>
+        <select id="export-chapter-id">
+          ${chapters.map(c => `<option value="${c.id}" ${c.id === this.currentNodeId ? 'selected' : ''}>${this.escapeHtml(c.title)} [${c.status}]</option>`).join('')}
+        </select>
+      </div>
+      <div id="export-paragraph-picker" style="display:none;">
+        <label>Seleziona Paragrafo / Sottoparagrafo</label>
+        <select id="export-paragraph-id">
+          ${paragraphs.map(p => `<option value="${p.id}" ${p.id === this.currentNodeId ? 'selected' : ''}>${this.escapeHtml(p.title)} [${p.status}]</option>`).join('')}
+        </select>
+      </div>
+      <div style="background:var(--accent-soft); border:1px solid var(--border); padding:12px; border-radius:8px; font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+        ℹ️ <strong>Regola Stati di Avanzamento in Stampa/Esportazione:</strong><br>
+        • Se un capitolo o paragrafo è in stato <strong>Bozza</strong>, <strong>Revisione 1</strong> o <strong>Revisione 2</strong>, verrà stampata la nota esplicita dello stato.<br>
+        • Se lo stato è <strong>Completo</strong>, non verrà scritta alcuna nota e il testo uscirà pulito come un libro pubblicato.
+      </div>
+      `,
+      `
+      <button onclick="App.closeModal()">Annulla</button>
+      <button onclick="App.exportManuscript('txt')">📄 Scarica .TXT</button>
+      <button class="btn-primary" onclick="App.exportManuscript('pdf')">📕 Esporta Libro .PDF</button>
+      `
+    );
+  },
+
+  onExportScopeChange(scope) {
+    document.getElementById('export-chapter-picker').style.display = scope === 'chapter' ? 'block' : 'none';
+    document.getElementById('export-paragraph-picker').style.display = scope === 'paragraph' ? 'block' : 'none';
+  },
+
+  collectNodesForExport(scope, targetId) {
+    const book = this.getCurrentBook();
+    const ordered = this.getOrderedNodes(book);
+    if (scope === 'book') return ordered;
+    if (scope === 'chapter') {
+      const ch = this.getNodeById(targetId, book);
+      if (!ch) return [];
+      const result = [ch];
+      ordered.forEach(n => {
+        if (n.parentId === ch.id) {
+          result.push(n);
+          ordered.forEach(sub => {
+            if (sub.parentId === n.id) result.push(sub);
+          });
+        }
+      });
+      return result;
+    }
+    if (scope === 'paragraph') {
+      const par = this.getNodeById(targetId, book);
+      if (!par) return [];
+      const result = [par];
+      ordered.forEach(sub => {
+        if (sub.parentId === par.id) result.push(sub);
+      });
+      return result;
+    }
+    return ordered;
+  },
+
+  exportManuscript(format) {
+    const book = this.getCurrentBook();
+    if (!book) return;
+    const scope = document.getElementById('export-scope-select')?.value || 'book';
+    let targetId = null;
+    if (scope === 'chapter') targetId = document.getElementById('export-chapter-id')?.value;
+    if (scope === 'paragraph') targetId = document.getElementById('export-paragraph-id')?.value;
+
+    const nodes = this.collectNodesForExport(scope, targetId);
+    if (nodes.length === 0) {
+      alert('Nessun elemento trovato da esportare.');
+      return;
+    }
+
+    if (format === 'txt') {
+      const lines = [];
+      if (scope === 'book') {
+        lines.push('==================================================');
+        lines.push(book.title.toUpperCase());
+        lines.push('di ' + book.author);
+        if (book.subtitle) lines.push(book.subtitle);
+        lines.push('==================================================\n');
+      }
+
+      nodes.forEach(n => {
+        lines.push('\n--------------------------------------------------');
+        lines.push(n.title);
+        // Nota sullo stato SOLO se diverso da Completo
+        if (n.status && n.status !== 'Completo') {
+          lines.push(`[NOTA STATO DI AVANZAMENTO: ${n.status.toUpperCase()}]`);
+        }
+        lines.push('--------------------------------------------------\n');
+
+        // Conversione contenuto preservando le citazioni «...»
+        const tmp = document.createElement('div');
+        tmp.innerHTML = n.content || '';
+        tmp.querySelectorAll('blockquote').forEach(bq => {
+          bq.textContent = `    «${bq.textContent.trim()}»\n`;
+        });
+        const cleanText = (tmp.innerText || tmp.textContent || '').trim();
+        if (cleanText) lines.push(cleanText + '\n');
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${book.title.replace(/[^a-zA-Z0-9_-]/g, '_')}_${scope}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      this.closeModal();
+      return;
+    }
+
+    // ESPORTAZIONE PDF IN FORMATO LIBRO EDITORIALE
+    this.closeModal();
+    const printContainer = document.getElementById('print-book-container');
+    let html = '';
+
+    if (scope === 'book') {
+      html += `
+        <div class="print-title-page">
+          <h1>${this.escapeHtml(book.title)}</h1>
+          ${book.subtitle ? `<p style="font-size:14pt; font-style:italic; margin-bottom:24pt;">${this.escapeHtml(book.subtitle)}</p>` : ''}
+          <h2>${this.escapeHtml(book.author)}</h2>
+        </div>
+      `;
+    }
+
+    nodes.forEach(n => {
+      // Se lo stato NON è Completo, mostra la nota di stato; se è Completo, non scrivere nulla
+      const statusNoteHtml = (n.status && n.status !== 'Completo')
+        ? `<div><span class="print-status-banner">NOTA STATO: ${this.escapeHtml(n.status.toUpperCase())}</span></div>`
+        : '';
+
+      if (n.type === 'chapter') {
+        html += `
+          <div class="print-chapter">
+            <h2 class="print-chapter-title">${this.escapeHtml(n.title)}</h2>
+            ${statusNoteHtml}
+            <div class="print-body">${n.content || ''}</div>
+          </div>
+        `;
+      } else if (n.type === 'paragraph') {
+        html += `
+          <div class="print-paragraph">
+            <h3 class="print-paragraph-title">${this.escapeHtml(n.title)}</h3>
+            ${statusNoteHtml}
+            <div class="print-body">${n.content || ''}</div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="print-subparagraph">
+            <h4 class="print-subparagraph-title">${this.escapeHtml(n.title)}</h4>
+            ${statusNoteHtml}
+            <div class="print-body">${n.content || ''}</div>
+          </div>
+        `;
+      }
+    });
+
+    printContainer.innerHTML = html;
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  },
+
+  // --- NAVIGAZIONE VISTE, STATISTICHE E AVVIO ---
+  switchView(viewName) {
+    this.currentView = viewName;
+    const views = ['editor', 'corkboard', 'timeline', 'characters', 'locations', 'subplots'];
+    views.forEach(v => {
+      const btn = document.getElementById('nav-' + v);
+      if (btn) btn.classList.toggle('active', v === viewName);
+      const panel = document.getElementById('view-' + v);
+      if (panel) {
+        if (v === 'editor') {
+          panel.style.display = v === viewName ? 'flex' : 'none';
+        } else {
+          panel.classList.toggle('active', v === viewName);
+          panel.style.display = v === viewName ? 'block' : 'none';
+        }
+      }
+    });
+
+    if (viewName === 'corkboard') this.renderCorkboardView();
+    if (viewName === 'timeline') this.renderTimelineView();
+    if (viewName === 'characters') this.renderCharactersView();
+    if (viewName === 'locations') this.renderLocationsView();
+    if (viewName === 'subplots') this.renderSubplotsView();
+  },
+
+  updateFooter() {
+    const book = this.getCurrentBook();
+    const node = this.getCurrentNode();
+    const fileInfo = document.getElementById('footer-file-info');
+    const statsInfo = document.getElementById('footer-stats-info');
+    if (fileInfo) {
+      const lockIcon = this.archivePassword ? '🔒 Protetto AES-256' : '🔓 In chiaro';
+      fileInfo.textContent = `Archivio: ${this.fileName} (${lockIcon}) — Libro: ${book?.title || ''} di ${book?.author || ''}`;
+    }
+    if (statsInfo && book) {
+      const nodeWords = node ? this.countWords(node.content) : 0;
+      const totalWords = book.nodes.reduce((sum, n) => sum + this.countWords(n.content), 0);
+      const goal = book.wordGoal || 50000;
+      const pct = Math.min(100, Math.round((totalWords / goal) * 100));
+      statsInfo.textContent = `Parole elemento: ${nodeWords} | Totale libro: ${totalWords} / ${goal} (${pct}%)`;
+    }
+  },
+
+  toggleTheme() {
+    const curr = document.documentElement.getAttribute('data-theme');
+    const next = curr === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('bastescript_theme', next);
+  },
+
+  refreshAllViews() {
+    this.renderBookSelector();
+    this.renderBinder();
+    this.loadNodeIntoEditor();
+    this.renderInspector();
+    this.updateFooter();
+    if (this.currentView !== 'editor') {
+      this.switchView(this.currentView);
+    }
+  },
+
+  launchWorkspace() {
+    document.getElementById('welcome-screen').style.display = 'none';
+    document.getElementById('app-container').style.display = 'flex';
+    this.refreshAllViews();
+  },
+
+  initEvents() {
+    const savedTheme = localStorage.getItem('bastescript_theme');
+    if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+    // Scorciatoie globali: ESC per uscire dalla Modalità Concentrazione, Ctrl+S per salvare su file
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) {
+        this.toggleFocusMode(false);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (this.archive) this.saveToFile(false);
+      }
+    });
+
+    // Modalità Concentrazione: la riga corrente resta sempre all'altezza degli occhi
+    const surfaceEl = document.getElementById('writing-surface');
+    if (surfaceEl) {
+      const recenter = () => requestAnimationFrame(() => this.keepCaretAtEyeLevel());
+      ['input', 'keyup', 'click', 'paste'].forEach(evt => surfaceEl.addEventListener(evt, recenter));
+      window.addEventListener('resize', recenter);
+    }
+    // Se l'utente esce dallo schermo intero con ESC/F11, esce anche dalla Concentrazione
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('focus-mode')) {
+        this.toggleFocusMode(false);
+      }
+    });
+
+    // Popover al passaggio del mouse sulle entità evidenziate nell'editor
+    const popover = document.getElementById('entity-popover');
+    document.addEventListener('mouseover', (e) => {
+      const mention = e.target.closest('.entity-mention');
+      if (!mention || !popover) return;
+      const book = this.getCurrentBook();
+      const node = this.getCurrentNode();
+      if (!book) return;
+      const type = mention.dataset.entType;
+      const id = mention.dataset.entId;
+
+      if (type === 'char') {
+        const c = book.characters.find(x => x.id === id);
+        if (!c) return;
+        const refDate = node?.startDate || '';
+        const age = book.calendarMode === 'date' ? this.calculateCharacterAge(c.birthDate, refDate) : null;
+        popover.innerHTML = `
+          <div style="font-weight:700; color:var(--accent); margin-bottom:4px;">👤 ${this.escapeHtml(c.firstName + ' ' + c.lastName)}</div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">
+            Ruolo: <strong>${this.escapeHtml(c.role || '-')}</strong>
+            ${age !== null ? ` | Età nella scena: <strong>${age} anni</strong>` : ''}
+          </div>
+          <div style="font-size:12px;">${this.escapeHtml((c.bio || '').slice(0, 180))}</div>
+        `;
+      } else if (type === 'loc') {
+        const l = book.locations.find(x => x.id === id);
+        if (!l) return;
+        popover.innerHTML = `
+          <div style="font-weight:700; color:var(--accent); margin-bottom:4px;">📍 ${this.escapeHtml(l.name)}</div>
+          <div style="font-size:12px;">${this.escapeHtml((l.description || '').slice(0, 180))}</div>
+        `;
+      }
+      const rect = mention.getBoundingClientRect();
+      popover.style.left = Math.min(window.innerWidth - 330, rect.left) + 'px';
+      popover.style.top = (rect.bottom + 8) + 'px';
+      popover.style.display = 'block';
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest('.entity-mention') && popover) {
+        popover.style.display = 'none';
+      }
+    });
+
+    this.checkCachedSession();
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => App.initEvents());
+</script>
+</body>
+</html>
